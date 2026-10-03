@@ -1,0 +1,19 @@
+# Temporary & Upload Packages
+*.zip
+*.rar
+*.tar.gz
+
+# OS specific files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# IDE / Editor folders
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# InfinityFree specific config copy (keep main config)
+includes/config.infinityfree.php
+database_for_infinityfree.sql

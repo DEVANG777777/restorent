@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Restaurant Management System - College Project Report</title>
+    <style>
+
+@page {
+    size: A4 portrait;
+    margin: 0;
+}
+* {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
+html, body {
+    margin: 0;
+    padding: 0;
+    background-color: #ffffff;
+    font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+    color: #000000;
+}
+.page-wrapper {
+    width: 210mm;
+    height: 297mm;
+    max-height: 297mm;
+    min-height: 297mm;
+    box-sizing: border-box;
+    padding: 10mm 12mm;
+    margin: 0 auto;
+    background: #ffffff;
+    page-break-after: always;
+    break-after: page;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.page-border {
+    border: 3px double #000000;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 12mm 15mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    background: #ffffff;
+}
+.top-header-title {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #000000;
+    text-align: left;
+    margin-bottom: 6px;
+}
+.main-title-underlined {
+    font-size: 21px;
+    font-weight: bold;
+    text-decoration: underline;
+    text-align: center;
+    color: #000000;
+    margin: 10px 0 20px 0;
+}
+.bottom-footer-number {
+    font-size: 13px;
+    text-align: center;
+    color: #000000;
+    margin-top: 10px;
+}
+.bullet-item {
+    font-size: 15px;
+    line-height: 1.85;
+    margin: 12px 0;
+    color: #000000;
+}
+.bullet-item strong {
+    font-weight: bold;
+    color: #000000;
+}
+.academic-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    font-size: 13.5px;
+}
+.academic-table th, .academic-table td {
+    border: 1px solid #000000;
+    padding: 7px 10px;
+    text-align: left;
+    color: #000000;
+}
+.academic-table th {
+    font-weight: bold;
+    background-color: #ffffff;
+}
+.screenshot-frame {
+    width: 100%;
+    border: 1px solid #71717a;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    margin: 10px 0 15px 0;
+}
+.screenshot-top-bar {
+    background: #e2e8f0;
+    border-bottom: 1px solid #cbd5e1;
+    padding: 4px 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.screenshot-tabs {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+.screenshot-tab {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+    padding: 2px 8px;
+    font-size: 10px;
+    color: #1e293b;
+}
+.screenshot-url-bar {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    padding: 2px 8px;
+    font-size: 10.5px;
+    color: #64748b;
+    font-family: monospace;
+    flex: 1;
+}
+.screenshot-body {
+    padding: 8px;
+    background: #f8fafc;
+    min-height: 235px;
+    max-height: 245px;
+    overflow: hidden;
+}
+
+    </style>
+</head>
+<body>
+
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div class="top-header-title">Smart Restaurant Management System</div>
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-around; text-align: center;">
+                <div style="margin-top: 15px;">
+                    <div style="font-size: 15px; font-weight: bold; letter-spacing: 0.5px;">A PROJECT REPORT ON</div>
+                    <div style="font-size: 26px; font-weight: bold; color: #2563eb; margin-top: 12px;">Smart Restaurant Management System</div>
+                    <div style="font-size: 13.5px; color: #475569; margin-top: 5px;">(Touchless QR Menu, Waiter Mobile POS, Kitchen KDS, Billing &amp; Payroll)</div>
+                </div>
+
+                <div style="margin: 10px 0;">
+                    <div style="font-size: 14.5px; font-weight: bold;">SUBMITTED TO:</div>
+                    <div style="font-size: 14px; font-weight: bold; margin-top: 6px; line-height: 1.4;">
+                        Geetanjali College of Computer Science and Commerce (BCA)<br>
+                        Saurashtra University Rajkot
+                    </div>
+                </div>
+
+                <div style="margin: 8px 0; font-size: 14px; line-height: 1.6;">
+                    <div><strong>FRONT END :</strong></div>
+                    <div style="margin-bottom: 8px;">HTML5, CSS3, JavaScript, Bootstrap 5.3</div>
+                    <div><strong>BACK END :</strong></div>
+                    <div style="margin-bottom: 8px;">PHP 8.2 (PDO Engine)</div>
+                    <div><strong>DATABASE :</strong></div>
+                    <div>MySQL 10.4 / MariaDB</div>
+                </div>
+
+                <div style="margin: 8px 0; font-size: 14px;">
+                    <div><strong>AFFILIATED BY :</strong></div>
+                    <div style="margin-top: 4px;">Saurashtra University</div>
+                </div>
+
+                <div style="margin: 8px 0; font-size: 14px;">
+                    <div><strong>ACADEMIC YEAR :</strong></div>
+                    <div style="margin-top: 4px;">2026-2027</div>
+                </div>
+
+                <div style="margin: 8px 0;">
+                    <div style="font-size: 14px; font-weight: bold;">PROJECT GUIDE:</div>
+                    <div style="font-size: 15px; font-weight: bold; color: #2563eb; margin-top: 4px;">Prof. Brijesh Tankariya</div>
+                </div>
+
+                <div style="margin-bottom: 15px;">
+                    <div style="font-size: 14px; font-weight: bold;">PREPARED BY:</div>
+                    <div style="font-size: 15px; font-weight: bold; color: #2563eb; margin-top: 4px;">
+                        Devang Sanchala &amp; Parth Solanki
+                    </div>
+                </div>
+            </div>
+            <div style="height: 10px;"></div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    <div class="main-title-underlined">Acknowledgement</div>
+    <div style="margin-top: 25px;">
+        <p class="bullet-item" style="line-height: 2.0;">
+            • First and foremost, we are sincerely thankful to Saurashtra University for giving us the opportunity to work on this project as part of our curriculum.
+        </p>
+        <p class="bullet-item" style="line-height: 2.0;">
+            • We extend our gratitude to Geetanjali Group Of Colleges for providing us with the resources and environment needed to develop our project.
+        </p>
+        <p class="bullet-item" style="line-height: 2.0;">
+            • We are particularly grateful to our Head of Department, Prof. Brijesh Shah for their constant support and guidance throughout the project.
+        </p>
+        <p class="bullet-item" style="line-height: 2.0;">
+            • We would like to express our deepest appreciation to our project guide, Prof. Brijesh Tankariya, who guided us through the analysis and development phases of our project, providing invaluable advice and support.
+        </p>
+        <p class="bullet-item" style="line-height: 2.0;">
+            • We are also thankful to all well-wishers and friends who supported us during the project development.
+        </p>
+    </div>
+
+    <div style="margin-top: 50px; font-size: 15px; line-height: 1.6;">
+        <div><strong>Yours Faithfully,</strong></div>
+        <div style="font-weight: bold; margin-top: 4px;">Devang Sanchala &amp; Parth Solanki</div>
+    </div>
+    
+                </div>
+            </div>
+            <div style="height: 15px;"></div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    <div class="main-title-underlined">Index</div>
+    
+    <table class="academic-table" style="margin-top: 15px; font-size: 14px;">
+        <thead>
+            <tr>
+                <th style="width: 14%; text-align: center;">SR.NO</th>
+                <th style="width: 66%;">TOPICNAME</th>
+                <th style="width: 20%; text-align: center;">PAGENO.</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td style="text-align: center;">1</td><td>Project Profile</td><td style="text-align: center;">1</td></tr>
+            <tr><td style="text-align: center;">2</td><td>Project Requirement</td><td style="text-align: center;">2</td></tr>
+            <tr><td style="text-align: center;">3</td><td>Technology Requirement</td><td style="text-align: center;">3</td></tr>
+            <tr><td style="text-align: center;">4</td><td>Data Flow Diagram</td><td style="text-align: center;">4</td></tr>
+            <tr><td style="text-align: center;">5</td><td>E-R Diagram</td><td style="text-align: center;">6</td></tr>
+            <tr><td style="text-align: center;">6</td><td>Software Development Life Cycle</td><td style="text-align: center;">7</td></tr>
+            <tr><td style="text-align: center;">7</td><td>Data Dictionary</td><td style="text-align: center;">8</td></tr>
+            <tr><td style="text-align: center;">8</td><td>Test cases</td><td style="text-align: center;">11</td></tr>
+            <tr><td style="text-align: center;">9</td><td>Screenshots</td><td style="text-align: center;">12</td></tr>
+            <tr><td style="text-align: center;">10</td><td>Future Enhancement of project</td><td style="text-align: center;">30</td></tr>
+            <tr><td style="text-align: center;">11</td><td>Webliography</td><td style="text-align: center;">31</td></tr>
+        </tbody>
+    </table>
+    
+                </div>
+            </div>
+            <div style="height: 15px;"></div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    <div class="main-title-underlined">Project Profile</div>
+    <div style="margin-top: 25px;">
+        <div class="bullet-item">➢ <strong>Project Title:</strong> Smart Restaurant Management System</div>
+        <div class="bullet-item">➢ <strong>Development Software:</strong> Visual Studio Code</div>
+        <div class="bullet-item">➢ <strong>Front End:</strong> HTML5, CSS3, JavaScript, Bootstrap 5.3</div>
+        <div class="bullet-item">➢ <strong>Back End:</strong> PHP 8.2 (PDO Engine)</div>
+        <div class="bullet-item">➢ <strong>Database:</strong> MySQL 10.4 / MariaDB</div>
+        <div class="bullet-item">➢ <strong>Academic Year:</strong> 2026-2027</div>
+        <div class="bullet-item">➢ <strong>Developed By:</strong> Devang Sanchala &amp; Parth Solanki</div>
+        <div class="bullet-item">➢ <strong>Submitted To:</strong> Geetanjali College of Computer Science and Commerce (BCA) Saurashtra University Rajkot</div>
+        <div class="bullet-item">➢ <strong>Documentation Tool:</strong> Microsoft Word</div>
+        <div class="bullet-item">➢ <strong>Operating System:</strong> Windows 11</div>
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">1</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    <div class="main-title-underlined">Project Requirement</div>
+    <div style="margin-top: 35px;">
+        <div class="bullet-item" style="font-size: 16px; margin: 25px 0;">
+            ❖ <strong>Processor:</strong> Intel Core i3 or higher
+        </div>
+        <div class="bullet-item" style="font-size: 16px; margin: 25px 0;">
+            ❖ <strong>RAM:</strong> 4 GB or more
+        </div>
+        <div class="bullet-item" style="font-size: 16px; margin: 25px 0;">
+            ❖ <strong>Hard Disk:</strong> 500 GB or more / SSD
+        </div>
+        <div class="bullet-item" style="font-size: 16px; margin: 25px 0;">
+            ❖ <strong>Local Area Network:</strong> Wi-Fi Router / LAN (for multi-device waiter and kitchen access)
+        </div>
+        <div class="bullet-item" style="font-size: 16px; margin: 25px 0;">
+            ❖ <strong>Receipt Printer:</strong> 80mm Thermal POS Printer (for Kitchen KOT &amp; Customer Bills)
+        </div>
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">2</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    <div class="main-title-underlined">Technology Requirement</div>
+    <div style="margin-top: 25px;">
+        <div class="bullet-item">➢ <strong>Platform:</strong> 64 Bit, 2 core, 2.0 GHz or higher.</div>
+        <div class="bullet-item">➢ <strong>Operating System:</strong> Windows 11 / Windows 10 / macOS / Linux</div>
+        <div class="bullet-item">➢ <strong>Front End Tools:</strong> HTML5, CSS3, JavaScript (ES6+), Bootstrap 5.3</div>
+        <div class="bullet-item">➢ <strong>Back End Tools:</strong> PHP 8.2 (PDO Abstraction)</div>
+        <div class="bullet-item">➢ <strong>Database:</strong> MySQL 10.4 / MariaDB (InnoDB Storage Engine)</div>
+        <div class="bullet-item">➢ <strong>Web Server Suite:</strong> Apache 2.4.x (XAMPP Server Environment)</div>
+        <div class="bullet-item">➢ <strong>Additional Libraries:</strong> QRServer REST API, Bootstrap Icons</div>
+        <div class="bullet-item">➢ <strong>Editing Tool:</strong> Visual Studio Code</div>
+        <div class="bullet-item">➢ <strong>Browser:</strong> Google Chrome, Mozilla Firefox, Microsoft Edge, or any modern browser</div>
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">3</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    <div class="main-title-underlined">Data Flow Diagram</div>
+    <div style="font-size: 18px; font-weight: bold; text-align: center; color: #1e3a8a; margin-bottom: 15px;">USER / WAITER SIDE DFD</div>
+
+    <div style="width: 100%; text-align: center; margin: 10px 0;">
+        <svg width="100%" height="450" viewBox="0 0 500 450" style="background: #ffffff;">
+            <!-- Actor: User/Customer/Waiter -->
+            <circle cx="70" cy="50" r="14" fill="#3b82f6"/>
+            <path d="M 50 82 Q 70 68 90 82 L 90 95 L 50 95 Z" fill="#3b82f6"/>
+            <text x="70" y="112" fill="#000" font-size="12" font-weight="bold" text-anchor="middle">Customer / Waiter</text>
+
+            <line x1="120" y1="65" x2="190" y2="65" stroke="#000" stroke-width="1.5" marker-end="url(#arrow-dfd)"/>
+
+            <!-- Process 1: Scan QR / Waiter Login -->
+            <rect x="190" y="45" width="180" height="38" rx="19" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+            <text x="280" y="68" fill="#000" font-size="12" text-anchor="middle">Scan QR / Waiter Login</text>
+
+            <line x1="280" y1="83" x2="280" y2="115" stroke="#000" stroke-width="1.5" marker-end="url(#arrow-dfd)"/>
+
+            <!-- Process 2: View Food Menu -->
+            <rect x="190" y="115" width="180" height="38" rx="19" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="280" y="138" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">View Food Menu</text>
+
+            <line x1="280" y1="153" x2="280" y2="185" stroke="#000" stroke-width="1.5" marker-end="url(#arrow-dfd)"/>
+
+            <!-- Process 3: Select Table & Items -->
+            <rect x="190" y="185" width="180" height="38" rx="19" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="280" y="208" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Select Table &amp; Items</text>
+
+            <!-- Store 1: Menu Items (D1) -->
+            <path d="M 400 120 L 480 120 M 400 150 L 480 150" stroke="#0284c7" stroke-width="2"/>
+            <text x="440" y="138" fill="#0284c7" font-size="10" font-weight="bold" text-anchor="middle">Menu (D1)</text>
+            <line x1="370" y1="134" x2="400" y2="134" stroke="#0284c7" stroke-width="1.5" marker-end="url(#arrow-dfd)"/>
+
+            <line x1="280" y1="223" x2="280" y2="255" stroke="#000" stroke-width="1.5" marker-end="url(#arrow-dfd)"/>
+
+            <!-- Process 4: Punch Order to Kitchen -->
+            <rect x="190" y="255" width="180" height="38" rx="19" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="280" y="278" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Punch Order to Kitchen</text>
+
+            <!-- Store 2: Orders DB (D2) -->
+            <path d="M 400 260 L 480 260 M 400 290 L 480 290" stroke="#d97706" stroke-width="2"/>
+            <text x="440" y="278" fill="#d97706" font-size="10" font-weight="bold" text-anchor="middle">Orders (D2)</text>
+            <line x1="370" y1="274" x2="400" y2="274" stroke="#d97706" stroke-width="1.5" marker-end="url(#arrow-dfd)"/>
+
+            <line x1="280" y1="293" x2="280" y2="325" stroke="#000" stroke-width="1.5" marker-end="url(#arrow-dfd)"/>
+
+            <!-- Process 5: View Order & KOT Print -->
+            <rect x="190" y="325" width="180" height="38" rx="19" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="280" y="348" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">View Order &amp; KOT Print</text>
+
+            <line x1="280" y1="363" x2="280" y2="395" stroke="#000" stroke-width="1.5" marker-end="url(#arrow-dfd)"/>
+
+            <!-- Process 6: Settle Bill -->
+            <rect x="190" y="395" width="180" height="38" rx="19" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+            <text x="280" y="418" fill="#000" font-size="12" text-anchor="middle">Settle Bill / Payment</text>
+
+            <defs>
+                <marker id="arrow-dfd" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#000"/>
+                </marker>
+            </defs>
+        </svg>
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">4</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    <div class="main-title-underlined">Admin Side</div>
+    <div style="font-size: 18px; font-weight: bold; text-align: center; color: #dc2626; margin-bottom: 15px;">ADMIN SIDE DFD</div>
+
+    <div style="width: 100%; text-align: center; margin: 10px 0;">
+        <svg width="100%" height="440" viewBox="0 0 500 440" style="background: #ffffff;">
+            <!-- Actor: Admin -->
+            <circle cx="80" cy="50" r="14" fill="#dc2626"/>
+            <path d="M 60 82 Q 80 68 100 82 L 100 95 L 60 95 Z" fill="#dc2626"/>
+            <text x="80" y="112" fill="#000" font-size="12" font-weight="bold" text-anchor="middle">Admin</text>
+
+            <line x1="120" y1="65" x2="190" y2="65" stroke="#000" stroke-width="1.5" marker-end="url(#arrow-dfd2)"/>
+
+            <!-- Process 1: Admin Login -->
+            <rect x="190" y="45" width="190" height="38" rx="19" fill="#dc2626" stroke="#991b1b" stroke-width="1.5"/>
+            <text x="285" y="68" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Admin Login</text>
+
+            <line x1="285" y1="83" x2="285" y2="120" stroke="#000" stroke-width="1.5" marker-end="url(#arrow-dfd2)"/>
+
+            <!-- Process 2: Admin Dashboard -->
+            <rect x="190" y="120" width="190" height="38" rx="19" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="285" y="143" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Admin Dashboard</text>
+
+            <!-- Store: Admin DB -->
+            <path d="M 410 120 L 480 120 M 410 150 L 480 150" stroke="#dc2626" stroke-width="2"/>
+            <text x="445" y="138" fill="#dc2626" font-size="9" font-weight="bold" text-anchor="middle">Admin DB</text>
+
+            <line x1="285" y1="158" x2="285" y2="195" stroke="#000" stroke-width="1.5" marker-end="url(#arrow-dfd2)"/>
+
+            <!-- Process 3: Manage Menu Items (D1) -->
+            <rect x="190" y="195" width="190" height="38" rx="19" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+            <text x="285" y="218" fill="#000" font-size="12" text-anchor="middle">Manage Menu Items (D1)</text>
+
+            <line x1="285" y1="233" x2="285" y2="270" stroke="#000" stroke-width="1.5" marker-end="url(#arrow-dfd2)"/>
+
+            <!-- Process 4: Manage Tables & QR (D2) -->
+            <rect x="190" y="270" width="190" height="38" rx="19" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="285" y="293" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Manage Tables &amp; QR (D2)</text>
+
+            <!-- Store: Orders & Tables DB -->
+            <path d="M 410 270 L 480 270 M 410 300 L 480 300" stroke="#0284c7" stroke-width="2"/>
+            <text x="445" y="288" fill="#0284c7" font-size="9" font-weight="bold" text-anchor="middle">Tables DB</text>
+
+            <line x1="285" y1="308" x2="285" y2="345" stroke="#000" stroke-width="1.5" marker-end="url(#arrow-dfd2)"/>
+
+            <!-- Process 5: Staff Attendance & Salary -->
+            <rect x="190" y="345" width="190" height="38" rx="19" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+            <text x="285" y="368" fill="#000" font-size="12" text-anchor="middle">Staff Attendance &amp; Payroll</text>
+
+            <line x1="285" y1="383" x2="285" y2="405" stroke="#000" stroke-width="1.5" marker-end="url(#arrow-dfd2)"/>
+
+            <!-- Reports -->
+            <rect x="190" y="405" width="190" height="30" rx="6" fill="#0f172a"/>
+            <text x="285" y="424" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Generate Sales Reports</text>
+
+            <defs>
+                <marker id="arrow-dfd2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#000"/>
+                </marker>
+            </defs>
+        </svg>
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">5</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    <div class="main-title-underlined">E-R Diagram</div>
+    
+    <div style="font-size: 14px; line-height: 1.6; margin-bottom: 15px;">
+        • An entity Relationship Diagram (ERD) is a data modeling technique that graphically illustrates an information system's entities and the relationship between those entities . An ERD is a conceptual and representation model of data used to represent the entity from work infrastructure .
+    </div>
+
+    <div style="font-size: 17px; font-weight: bold; text-align: center; color: #1e293b; margin: 10px 0;">ER DIAGRAM</div>
+
+    <div style="width: 100%; text-align: center;">
+        <svg width="100%" height="390" viewBox="0 0 540 390" style="background: #ffffff;">
+            <!-- Entity 1: User -->
+            <rect x="10" y="20" width="140" height="150" rx="4" fill="#f8fafc" stroke="#0284c7" stroke-width="1.5"/>
+            <rect x="10" y="20" width="140" height="26" fill="#0284c7"/>
+            <text x="80" y="38" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">User</text>
+            <text x="18" y="60" fill="#000" font-size="10.5">_id (PK)</text>
+            <text x="18" y="76" fill="#000" font-size="10.5">• username</text>
+            <text x="18" y="92" fill="#000" font-size="10.5">• password</text>
+            <text x="18" y="108" fill="#000" font-size="10.5">• full_name</text>
+            <text x="18" y="124" fill="#000" font-size="10.5">• role</text>
+            <text x="18" y="140" fill="#000" font-size="10.5">• status</text>
+            <text x="18" y="156" fill="#000" font-size="10.5">• createdAt</text>
+
+            <!-- Relationship: places order -->
+            <line x1="150" y1="90" x2="200" y2="90" stroke="#000" stroke-width="1.5" marker-end="url(#arrow-erd)"/>
+            <text x="175" y="82" fill="#000" font-size="9" text-anchor="middle">places</text>
+
+            <!-- Entity 2: Orders -->
+            <rect x="200" y="20" width="140" height="150" rx="4" fill="#f8fafc" stroke="#d97706" stroke-width="1.5"/>
+            <rect x="200" y="20" width="140" height="26" fill="#d97706"/>
+            <text x="270" y="38" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Orders</text>
+            <text x="208" y="60" fill="#000" font-size="10.5">_id (PK)</text>
+            <text x="208" y="76" fill="#000" font-size="10.5">• order_number</text>
+            <text x="208" y="92" fill="#000" font-size="10.5">• table_id (FK)</text>
+            <text x="208" y="108" fill="#000" font-size="10.5">• waiter_id (FK)</text>
+            <text x="208" y="124" fill="#000" font-size="10.5">• total_amount</text>
+            <text x="208" y="140" fill="#000" font-size="10.5">• order_status</text>
+            <text x="208" y="156" fill="#000" font-size="10.5">• payment_status</text>
+
+            <!-- Relationship: contains items -->
+            <line x1="340" y1="90" x2="390" y2="90" stroke="#000" stroke-width="1.5" marker-end="url(#arrow-erd)"/>
+            <text x="365" y="82" fill="#000" font-size="9" text-anchor="middle">contains</text>
+
+            <!-- Entity 3: OrderItems -->
+            <rect x="390" y="20" width="140" height="150" rx="4" fill="#f8fafc" stroke="#16a34a" stroke-width="1.5"/>
+            <rect x="390" y="20" width="140" height="26" fill="#16a34a"/>
+            <text x="460" y="38" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">OrderItems</text>
+            <text x="398" y="60" fill="#000" font-size="10.5">_id (PK)</text>
+            <text x="398" y="76" fill="#000" font-size="10.5">• order_id (FK)</text>
+            <text x="398" y="92" fill="#000" font-size="10.5">• menu_id (FK)</text>
+            <text x="398" y="108" fill="#000" font-size="10.5">• quantity</text>
+            <text x="398" y="124" fill="#000" font-size="10.5">• unit_price</text>
+            <text x="398" y="140" fill="#000" font-size="10.5">• subtotal</text>
+            <text x="398" y="156" fill="#000" font-size="10.5">• kitchen_status</text>
+
+            <!-- Entity 4: RestaurantTables -->
+            <rect x="10" y="210" width="140" height="150" rx="4" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+            <rect x="10" y="210" width="140" height="26" fill="#64748b"/>
+            <text x="80" y="228" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">RestaurantTables</text>
+            <text x="18" y="250" fill="#000" font-size="10.5">_id (PK)</text>
+            <text x="18" y="266" fill="#000" font-size="10.5">• table_number</text>
+            <text x="18" y="282" fill="#000" font-size="10.5">• capacity</text>
+            <text x="18" y="298" fill="#000" font-size="10.5">• floor_location</text>
+            <text x="18" y="314" fill="#000" font-size="10.5">• qr_token</text>
+            <text x="18" y="330" fill="#000" font-size="10.5">• status</text>
+            <text x="18" y="346" fill="#000" font-size="10.5">• createdAt</text>
+
+            <!-- Entity 5: Payments -->
+            <rect x="200" y="210" width="140" height="150" rx="4" fill="#f8fafc" stroke="#dc2626" stroke-width="1.5"/>
+            <rect x="200" y="210" width="140" height="26" fill="#dc2626"/>
+            <text x="270" y="228" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Payments</text>
+            <text x="208" y="250" fill="#000" font-size="10.5">_id (PK)</text>
+            <text x="208" y="266" fill="#000" font-size="10.5">• order_id (FK)</text>
+            <text x="208" y="282" fill="#000" font-size="10.5">• bill_number</text>
+            <text x="208" y="298" fill="#000" font-size="10.5">• grand_total</text>
+            <text x="208" y="314" fill="#000" font-size="10.5">• payment_method</text>
+            <text x="208" y="330" fill="#000" font-size="10.5">• split_count</text>
+            <text x="208" y="346" fill="#000" font-size="10.5">• payment_date</text>
+
+            <!-- Entity 6: Staff & Salary -->
+            <rect x="390" y="210" width="140" height="150" rx="4" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.5"/>
+            <rect x="390" y="210" width="140" height="26" fill="#7c3aed"/>
+            <text x="460" y="228" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Staff</text>
+            <text x="398" y="250" fill="#000" font-size="10.5">_id (PK)</text>
+            <text x="398" y="266" fill="#000" font-size="10.5">• staff_code</text>
+            <text x="398" y="282" fill="#000" font-size="10.5">• full_name</text>
+            <text x="398" y="298" fill="#000" font-size="10.5">• role_title</text>
+            <text x="398" y="314" fill="#000" font-size="10.5">• monthly_salary</text>
+            <text x="398" y="330" fill="#000" font-size="10.5">• mobile_number</text>
+            <text x="398" y="346" fill="#000" font-size="10.5">• status</text>
+
+            <!-- Connections -->
+            <line x1="80" y1="210" x2="200" y2="150" stroke="#000" stroke-width="1.2"/>
+            <line x1="270" y1="170" x2="270" y2="210" stroke="#000" stroke-width="1.2"/>
+
+            <defs>
+                <marker id="arrow-erd" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#000"/>
+                </marker>
+            </defs>
+        </svg>
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">6</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    <div class="main-title-underlined">Software Development Life Cycle</div>
+    
+    <div style="margin-top: 25px; font-size: 14.5px; line-height: 1.8;">
+        <div style="margin-bottom: 14px;">
+            <strong>o Planning and Requirement Analysis:</strong>
+            <p style="margin: 4px 0 0 14px; text-align: justify;">
+                This phase involves defining the project goals, studying restaurant operations, gathering user needs, and documenting requirements.
+            </p>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+            <strong>o Design :</strong>
+            <p style="margin: 4px 0 0 14px; text-align: justify;">
+                The design stage focuses on creating the overall architecture, user interface, database schema, and system components.
+            </p>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+            <strong>o Development:</strong>
+            <p style="margin: 4px 0 0 14px; text-align: justify;">
+                This stage involves coding and implementing the software based on the design specifications using PHP 8.2 and MySQL.
+            </p>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+            <strong>o Testing:</strong>
+            <p style="margin: 4px 0 0 14px; text-align: justify;">
+                Rigorous testing is conducted to identify and resolve bugs, verify billing calculations, and ensure the software meets quality standards.
+            </p>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+            <strong>o Deployment:</strong>
+            <p style="margin: 4px 0 0 14px; text-align: justify;">
+                The software is released on local intranet servers and made available to waiters, cashiers, and kitchen users.
+            </p>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+            <strong>o Maintenance:</strong>
+            <p style="margin: 4px 0 0 14px; text-align: justify;">
+                Ongoing support, bug fixes, and enhancements are provided to ensure the software continues to function properly.
+            </p>
+        </div>
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">7</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    <div class="main-title-underlined">Data Dictionary</div>
+    
+    <div style="margin-top: 35px; font-size: 16px; line-height: 2.2;">
+        <div>o User Table</div>
+        <div>o Restaurant Tables Table</div>
+        <div>o Categories Table</div>
+        <div>o Menu Items Table</div>
+        <div>o Orders Table</div>
+        <div>o Order Items Table</div>
+        <div>o Payments Table</div>
+        <div>o Staff Table</div>
+        <div>o Attendance Table</div>
+        <div>o Salary Records Table</div>
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">8</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    <div style="font-size: 18px; font-weight: bold; text-align: center; margin: 5px 0 10px 0;">User Table</div>
+    <table class="academic-table" style="font-size: 12.5px; margin-bottom: 18px;">
+        <thead>
+            <tr>
+                <th style="width: 25%;">Field Name</th>
+                <th style="width: 35%;">Data Type</th>
+                <th style="width: 40%;">Constraints</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>_id</td><td>INT(11)</td><td>Primary Key, Auto Increment</td></tr>
+            <tr><td>username</td><td>VARCHAR(50)</td><td>UNIQUE, NOT NULL</td></tr>
+            <tr><td>password_hash</td><td>VARCHAR(255)</td><td>NOT NULL</td></tr>
+            <tr><td>full_name</td><td>VARCHAR(100)</td><td>NOT NULL</td></tr>
+            <tr><td>role</td><td>ENUM('admin','waiter','cashier','kitchen')</td><td>NOT NULL</td></tr>
+            <tr><td>status</td><td>ENUM('active','inactive')</td><td>DEFAULT 'active'</td></tr>
+            <tr><td>createdAt</td><td>TIMESTAMP</td><td>CURRENT_TIMESTAMP</td></tr>
+        </tbody>
+    </table>
+
+    <div style="font-size: 18px; font-weight: bold; text-align: center; margin: 10px 0 10px 0;">Restaurant Tables Table</div>
+    <table class="academic-table" style="font-size: 12.5px;">
+        <thead>
+            <tr>
+                <th style="width: 25%;">Field Name</th>
+                <th style="width: 35%;">Data Type</th>
+                <th style="width: 40%;">Constraints</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>_id</td><td>INT(11)</td><td>Primary Key, Auto Increment</td></tr>
+            <tr><td>table_number</td><td>INT(11)</td><td>UNIQUE, NOT NULL</td></tr>
+            <tr><td>seating_capacity</td><td>INT(11)</td><td>DEFAULT 4</td></tr>
+            <tr><td>floor_location</td><td>VARCHAR(50)</td><td>DEFAULT 'Main Hall'</td></tr>
+            <tr><td>qr_token</td><td>VARCHAR(64)</td><td>UNIQUE, NOT NULL</td></tr>
+            <tr><td>status</td><td>ENUM('free','occupied','billing')</td><td>DEFAULT 'free'</td></tr>
+        </tbody>
+    </table>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">9</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    <div style="font-size: 18px; font-weight: bold; text-align: center; margin: 5px 0 10px 0;">Menu Items Table</div>
+    <table class="academic-table" style="font-size: 12px; margin-bottom: 18px;">
+        <thead>
+            <tr>
+                <th style="width: 25%;">Field Name</th>
+                <th style="width: 35%;">Data Type</th>
+                <th style="width: 40%;">Constraints</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>_id</td><td>INT(11)</td><td>Primary Key, Auto Increment</td></tr>
+            <tr><td>category_id</td><td>INT(11)</td><td>Foreign Key (categories._id)</td></tr>
+            <tr><td>item_name</td><td>VARCHAR(150)</td><td>NOT NULL</td></tr>
+            <tr><td>price</td><td>DECIMAL(10,2)</td><td>NOT NULL</td></tr>
+            <tr><td>food_type</td><td>ENUM('veg','non_veg')</td><td>DEFAULT 'veg'</td></tr>
+            <tr><td>is_available</td><td>TINYINT(1)</td><td>DEFAULT 1</td></tr>
+        </tbody>
+    </table>
+
+    <div style="font-size: 18px; font-weight: bold; text-align: center; margin: 10px 0 10px 0;">Orders Table</div>
+    <table class="academic-table" style="font-size: 12px;">
+        <thead>
+            <tr>
+                <th style="width: 25%;">Field Name</th>
+                <th style="width: 35%;">Data Type</th>
+                <th style="width: 40%;">Constraints</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>_id</td><td>INT(11)</td><td>Primary Key, Auto Increment</td></tr>
+            <tr><td>order_number</td><td>VARCHAR(30)</td><td>UNIQUE, NOT NULL</td></tr>
+            <tr><td>table_id</td><td>INT(11)</td><td>Foreign Key (restaurant_tables._id)</td></tr>
+            <tr><td>waiter_id</td><td>INT(11)</td><td>Foreign Key (users._id)</td></tr>
+            <tr><td>total_amount</td><td>DECIMAL(10,2)</td><td>DEFAULT 0.00</td></tr>
+            <tr><td>order_status</td><td>ENUM('active','completed','cancelled')</td><td>DEFAULT 'active'</td></tr>
+            <tr><td>payment_status</td><td>ENUM('unpaid','paid','split_paid')</td><td>DEFAULT 'unpaid'</td></tr>
+        </tbody>
+    </table>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">10</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    <div class="main-title-underlined">Test Cases</div>
+    
+    <table class="academic-table" style="font-size: 12px; margin-top: 10px;">
+        <thead>
+            <tr>
+                <th style="width: 22%;">Case Name</th>
+                <th style="width: 38%;">Case Description</th>
+                <th style="width: 30%;">Actual Output</th>
+                <th style="width: 10%; text-align: center;">Test Result</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>User Login</strong></td>
+                <td>Verify user login functionality with valid credentials.</td>
+                <td>Redirects to user dashboard successfully.</td>
+                <td style="text-align: center;">Pass</td>
+            </tr>
+            <tr>
+                <td><strong>Invalid Login</strong></td>
+                <td>Verify login with incorrect username or password.</td>
+                <td>Error message displayed: "Invalid credentials".</td>
+                <td style="text-align: center;">Pass</td>
+            </tr>
+            <tr>
+                <td><strong>QR Menu Access</strong></td>
+                <td>Verify menu opens on scanning table QR code.</td>
+                <td>Loads filtered food dishes and prices.</td>
+                <td style="text-align: center;">Pass</td>
+            </tr>
+            <tr>
+                <td><strong>Language Switch</strong></td>
+                <td>Verify language toggle between English and Gujarati.</td>
+                <td>Menu text translates to Gujarati script.</td>
+                <td style="text-align: center;">Pass</td>
+            </tr>
+            <tr>
+                <td><strong>Table Selection</strong></td>
+                <td>Verify waiter can select free table from floor grid.</td>
+                <td>Opens order pad; sets table state to occupied.</td>
+                <td style="text-align: center;">Pass</td>
+            </tr>
+            <tr>
+                <td><strong>Cart Addition</strong></td>
+                <td>Verify adding items and updating quantity steppers.</td>
+                <td>Dishes added to cart with calculated subtotal.</td>
+                <td style="text-align: center;">Pass</td>
+            </tr>
+            <tr>
+                <td><strong>KOT Dispatch</strong></td>
+                <td>Verify order submission to kitchen display.</td>
+                <td>Ticket appears on KDS and KOT prints.</td>
+                <td style="text-align: center;">Pass</td>
+            </tr>
+            <tr>
+                <td><strong>KDS Status</strong></td>
+                <td>Verify chef marking order as ready.</td>
+                <td>Order state changes to ready for pickup.</td>
+                <td style="text-align: center;">Pass</td>
+            </tr>
+            <tr>
+                <td><strong>Bill Calculation</strong></td>
+                <td>Verify subtotal, discount, and 5% GST calculation.</td>
+                <td>Grand total calculated accurately.</td>
+                <td style="text-align: center;">Pass</td>
+            </tr>
+            <tr>
+                <td><strong>Split Bill</strong></td>
+                <td>Verify splitting bill across 2 or 3 patrons.</td>
+                <td>Bill divided evenly with zero penny leakage.</td>
+                <td style="text-align: center;">Pass</td>
+            </tr>
+        </tbody>
+    </table>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">11</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    <div class="main-title-underlined">Screen Shots</div>
+    <div style="font-size: 18px; font-weight: bold; text-decoration: underline; margin-bottom: 8px; color: #000000;">Login Page:</div>
+    
+    <div class="screenshot-frame">
+        <div class="screenshot-top-bar">
+            <div class="screenshot-tabs">
+                <div class="screenshot-tab">Restaurant Web &times;</div>
+            </div>
+            <div class="screenshot-url-bar">http://localhost/restorent/login.php</div>
+        </div>
+        <div class="screenshot-body">
+            
+    <div style="display: flex; justify-content: center; align-items: center; height: 100%;">
+        <div style="width: 310px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 14px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+            <div style="font-size: 18px; font-weight: bold; color: #1e293b; margin-bottom: 4px;">Smart Restaurant System</div>
+            <div style="font-size: 11px; color: #64748b; margin-bottom: 12px;">Sign in to access your designated role panel</div>
+            <input type="text" value="admin" style="width: 100%; padding: 5px 8px; font-size: 11px; border: 1px solid #cbd5e1; border-radius: 4px; margin-bottom: 8px;">
+            <input type="password" value="••••••••••••" style="width: 100%; padding: 5px 8px; font-size: 11px; border: 1px solid #cbd5e1; border-radius: 4px; margin-bottom: 8px;">
+            <select style="width: 100%; padding: 5px 8px; font-size: 11px; border: 1px solid #cbd5e1; border-radius: 4px; margin-bottom: 12px;">
+                <option>Master Administrator</option>
+                <option>Cashier</option>
+                <option>Floor Waiter</option>
+                <option>Kitchen Chef</option>
+            </select>
+            <button style="width: 100%; background: #1e293b; color: #ffffff; border: none; padding: 6px; border-radius: 4px; font-weight: bold; font-size: 12px;">Sign In</button>
+        </div>
+    </div>
+    
+        </div>
+    </div>
+
+    <div style="margin-top: 15px;">
+        <div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ This is the login page of the website.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ Users can select their operational role and enter credentials to securely access the system.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ After successful authentication, users are redirected to their designated dashboard panel.</div>
+
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">12</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    
+    <div style="font-size: 18px; font-weight: bold; text-decoration: underline; margin-bottom: 8px; color: #000000;">Admin Dashboard Page:</div>
+    
+    <div class="screenshot-frame">
+        <div class="screenshot-top-bar">
+            <div class="screenshot-tabs">
+                <div class="screenshot-tab">Restaurant Web &times;</div>
+            </div>
+            <div class="screenshot-url-bar">http://localhost/restorent/dashboard.php</div>
+        </div>
+        <div class="screenshot-body">
+            
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px;">
+        <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 8px; text-align: center;">
+            <div style="font-size: 10px; color: #64748b;">TODAY'S SALES</div>
+            <div style="font-size: 16px; font-weight: bold; color: #1e293b; margin-top: 2px;">₹48,650.00</div>
+        </div>
+        <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 8px; text-align: center;">
+            <div style="font-size: 10px; color: #64748b;">ORDERS SERVED</div>
+            <div style="font-size: 16px; font-weight: bold; color: #1e293b; margin-top: 2px;">84 Orders</div>
+        </div>
+        <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 8px; text-align: center;">
+            <div style="font-size: 10px; color: #64748b;">TABLE OCCUPANCY</div>
+            <div style="font-size: 16px; font-weight: bold; color: #1e293b; margin-top: 2px;">7 / 10 Tables</div>
+        </div>
+        <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 8px; text-align: center;">
+            <div style="font-size: 10px; color: #64748b;">STAFF ON DUTY</div>
+            <div style="font-size: 16px; font-weight: bold; color: #1e293b; margin-top: 2px;">6 Present</div>
+        </div>
+    </div>
+    <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 8px;">
+        <div style="font-weight: bold; font-size: 11px; margin-bottom: 4px;">Recent Order Activity</div>
+        <table style="width: 100%; font-size: 10px; border-collapse: collapse;">
+            <tr style="background: #f1f5f9; border-bottom: 1px solid #cbd5e1;"><th>Order #</th><th>Table</th><th>Waiter</th><th>Amount</th><th>Status</th></tr>
+            <tr style="border-bottom: 1px solid #f1f5f9;"><td>#ORD-1042</td><td>Table 2</td><td>Devang S.</td><td>₹700.00</td><td>Cooking</td></tr>
+            <tr style="border-bottom: 1px solid #f1f5f9;"><td>#ORD-1041</td><td>Table 5</td><td>Parth S.</td><td>₹1,240.00</td><td>Ready</td></tr>
+            <tr><td>#ORD-1040</td><td>Table 7</td><td>Devang S.</td><td>₹2,150.00</td><td>Completed</td></tr>
+        </table>
+    </div>
+    
+        </div>
+    </div>
+
+    <div style="margin-top: 15px;">
+        <div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ This is the executive dashboard page of the website.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ Administrators can view real-time sales figures, order counts, active table occupancy, and duty staff.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ It helps the management monitor restaurant activities and operations seamlessly.</div>
+
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">13</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    
+    <div style="font-size: 18px; font-weight: bold; text-decoration: underline; margin-bottom: 8px; color: #000000;">Customer Digital QR Menu Page:</div>
+    
+    <div class="screenshot-frame">
+        <div class="screenshot-top-bar">
+            <div class="screenshot-tabs">
+                <div class="screenshot-tab">Restaurant Web &times;</div>
+            </div>
+            <div class="screenshot-url-bar">http://localhost/restorent/public/menu.php?table=04</div>
+        </div>
+        <div class="screenshot-body">
+            
+    <div style="background: #1e293b; color: #fff; padding: 6px 12px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-weight: bold; font-size: 12px;">Restaurant Menu &bull; Table #04</span>
+        <span style="font-size: 10px; background: #334155; padding: 2px 6px; border-radius: 3px;">Touchless Menu</span>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px;">
+        <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; display: flex; justify-content: space-between;">
+            <div>
+                <strong style="font-size: 11px;">Paneer Tikka</strong>
+                <p style="font-size: 9.5px; color: #64748b; margin: 2px 0;">Charred cottage cheese cubes.</p>
+                <span style="font-weight: bold; font-size: 10.5px;">₹240.00</span>
+            </div>
+            <button style="border: 1px solid #cbd5e1; background: #f8fafc; padding: 2px 6px; font-size: 9.5px; border-radius: 3px; align-self: flex-end;">+ Add</button>
+        </div>
+        <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; display: flex; justify-content: space-between;">
+            <div>
+                <strong style="font-size: 11px;">Dal Tadka Special</strong>
+                <p style="font-size: 9.5px; color: #64748b; margin: 2px 0;">Tempered yellow lentils.</p>
+                <span style="font-weight: bold; font-size: 10.5px;">₹180.00</span>
+            </div>
+            <button style="border: 1px solid #cbd5e1; background: #f8fafc; padding: 2px 6px; font-size: 9.5px; border-radius: 3px; align-self: flex-end;">+ Add</button>
+        </div>
+        <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; display: flex; justify-content: space-between;">
+            <div>
+                <strong style="font-size: 11px;">Butter Garlic Naan</strong>
+                <p style="font-size: 9.5px; color: #64748b; margin: 2px 0;">Crisp tandoori bread with butter.</p>
+                <span style="font-weight: bold; font-size: 10.5px;">₹55.00</span>
+            </div>
+            <button style="border: 1px solid #cbd5e1; background: #f8fafc; padding: 2px 6px; font-size: 9.5px; border-radius: 3px; align-self: flex-end;">+ Add</button>
+        </div>
+        <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; display: flex; justify-content: space-between;">
+            <div>
+                <strong style="font-size: 11px;">Chicken Dum Biryani</strong>
+                <p style="font-size: 9.5px; color: #64748b; margin: 2px 0;">Spiced basmati rice with chicken.</p>
+                <span style="font-weight: bold; font-size: 10.5px;">₹290.00</span>
+            </div>
+            <button style="border: 1px solid #cbd5e1; background: #f8fafc; padding: 2px 6px; font-size: 9.5px; border-radius: 3px; align-self: flex-end;">+ Add</button>
+        </div>
+    </div>
+    
+        </div>
+    </div>
+
+    <div style="margin-top: 15px;">
+        <div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ This is the digital QR menu page for dining customers.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ Customers scan the QR code on the dining table to browse food categories, dishes, and live prices.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ It provides touchless menu browsing on mobile phones without requiring app downloads.</div>
+
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">14</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    
+    <div style="font-size: 18px; font-weight: bold; text-decoration: underline; margin-bottom: 8px; color: #000000;">Multilingual Menu Page (Gujarati):</div>
+    
+    <div class="screenshot-frame">
+        <div class="screenshot-top-bar">
+            <div class="screenshot-tabs">
+                <div class="screenshot-tab">Restaurant Web &times;</div>
+            </div>
+            <div class="screenshot-url-bar">http://localhost/restorent/public/menu.php?lang=gu</div>
+        </div>
+        <div class="screenshot-body">
+            
+    <div style="background: #1e293b; color: #fff; padding: 6px 12px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-weight: bold; font-size: 12px;">રોયલ રેસ્ટોરન્ટ &bull; ટેબલ નં. ૦૪</span>
+        <span style="font-size: 10px; background: #334155; padding: 2px 6px; border-radius: 3px;">ગુજરાતી મેનૂ</span>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px;">
+        <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px;">
+            <strong style="font-size: 11px;">પનીર અંગારા મસાલા</strong>
+            <p style="font-size: 9.5px; color: #64748b; margin: 2px 0;">કોલસાના ધુમાડાથી તૈયાર કરેલું સ્પાઈસી શાક.</p>
+            <span style="font-weight: bold; font-size: 10.5px;">₹260.00</span>
+        </div>
+        <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px;">
+            <strong style="font-size: 11px;">કાજુ કરી સ્પેશિયલ</strong>
+            <p style="font-size: 9.5px; color: #64748b; margin: 2px 0;">ઘીમાં શેકેલા કાજુ અને રિચ ગ્રેવી.</p>
+            <span style="font-weight: bold; font-size: 10.5px;">₹280.00</span>
+        </div>
+        <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px;">
+            <strong style="font-size: 11px;">બટર તંદૂરી રોટી</strong>
+            <p style="font-size: 9.5px; color: #64748b; margin: 2px 0;">તંદૂરમાં શેકેલી માખણવાળી રોટી.</p>
+            <span style="font-weight: bold; font-size: 10.5px;">₹25.00</span>
+        </div>
+        <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px;">
+            <strong style="font-size: 11px;">મસાલા છાશ (જીરા તડકા)</strong>
+            <p style="font-size: 9.5px; color: #64748b; margin: 2px 0;">ઠંડી દહીંની છાશ શેકેલા જીરા સાથે.</p>
+            <span style="font-weight: bold; font-size: 10.5px;">₹30.00</span>
+        </div>
+    </div>
+    
+        </div>
+    </div>
+
+    <div style="margin-top: 15px;">
+        <div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ This is the multilingual digital menu page in Gujarati script.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ Customers can toggle language preferences between English and native Gujarati.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ It displays dish names, culinary descriptions, and prices in regional language accurately.</div>
+
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">15</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    
+    <div style="font-size: 18px; font-weight: bold; text-decoration: underline; margin-bottom: 8px; color: #000000;">Waiter Floor Overview & Tables Grid:</div>
+    
+    <div class="screenshot-frame">
+        <div class="screenshot-top-bar">
+            <div class="screenshot-tabs">
+                <div class="screenshot-tab">Restaurant Web &times;</div>
+            </div>
+            <div class="screenshot-url-bar">http://localhost/restorent/waiter/index.php</div>
+        </div>
+        <div class="screenshot-body">
+            
+    <div style="background: #1e293b; color: #fff; padding: 6px 12px; border-radius: 4px; margin-bottom: 8px;">
+        <span style="font-weight: bold; font-size: 12px;">Waiter Floor Overview &bull; Devang Sanchala</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;">
+        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; text-align: center;">
+            <div style="font-weight: bold; font-size: 12px;">Table 1</div>
+            <div style="font-size: 9px; color: #64748b;">Cap: 4</div>
+            <span style="font-size: 9px; font-weight: bold; color: #16a34a;">FREE</span>
+        </div>
+        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; text-align: center;">
+            <div style="font-weight: bold; font-size: 12px;">Table 2</div>
+            <div style="font-size: 9px; color: #64748b;">4 Guests</div>
+            <span style="font-size: 9px; font-weight: bold; color: #dc2626;">OCCUPIED</span>
+        </div>
+        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; text-align: center;">
+            <div style="font-weight: bold; font-size: 12px;">Table 3</div>
+            <div style="font-size: 9px; color: #64748b;">Bill Req</div>
+            <span style="font-size: 9px; font-weight: bold; color: #d97706;">BILLING</span>
+        </div>
+        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; text-align: center;">
+            <div style="font-weight: bold; font-size: 12px;">Table 4</div>
+            <div style="font-size: 9px; color: #64748b;">Cap: 6</div>
+            <span style="font-size: 9px; font-weight: bold; color: #16a34a;">FREE</span>
+        </div>
+        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; text-align: center;">
+            <div style="font-weight: bold; font-size: 12px;">Table 5</div>
+            <div style="font-size: 9px; color: #64748b;">2 Guests</div>
+            <span style="font-size: 9px; font-weight: bold; color: #dc2626;">OCCUPIED</span>
+        </div>
+        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; text-align: center;">
+            <div style="font-weight: bold; font-size: 12px;">Table 6</div>
+            <div style="font-size: 9px; color: #64748b;">Cap: 2</div>
+            <span style="font-size: 9px; font-weight: bold; color: #16a34a;">FREE</span>
+        </div>
+        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; text-align: center;">
+            <div style="font-weight: bold; font-size: 12px;">Table 7</div>
+            <div style="font-size: 9px; color: #64748b;">6 Guests</div>
+            <span style="font-size: 9px; font-weight: bold; color: #dc2626;">OCCUPIED</span>
+        </div>
+        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; text-align: center;">
+            <div style="font-weight: bold; font-size: 12px;">Table 8</div>
+            <div style="font-size: 9px; color: #64748b;">Cap: 4</div>
+            <span style="font-size: 9px; font-weight: bold; color: #16a34a;">FREE</span>
+        </div>
+        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; text-align: center;">
+            <div style="font-weight: bold; font-size: 12px;">Table 9</div>
+            <div style="font-size: 9px; color: #64748b;">4 Guests</div>
+            <span style="font-size: 9px; font-weight: bold; color: #dc2626;">OCCUPIED</span>
+        </div>
+        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; text-align: center;">
+            <div style="font-weight: bold; font-size: 12px;">Table 10</div>
+            <div style="font-size: 9px; color: #64748b;">Bill Req</div>
+            <span style="font-size: 9px; font-weight: bold; color: #d97706;">BILLING</span>
+        </div>
+    </div>
+    
+        </div>
+    </div>
+
+    <div style="margin-top: 15px;">
+        <div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ This is the waiter floor plan and table status grid page of the website.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ Waiters can view live table status from 1 to 10 (Free, Occupied, Billing Requested).</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ Tapping any table allows the waiter to take orders or check active table tickets directly.</div>
+
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">16</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    
+    <div style="font-size: 18px; font-weight: bold; text-decoration: underline; margin-bottom: 8px; color: #000000;">Waiter Touch Order Taking Pad:</div>
+    
+    <div class="screenshot-frame">
+        <div class="screenshot-top-bar">
+            <div class="screenshot-tabs">
+                <div class="screenshot-tab">Restaurant Web &times;</div>
+            </div>
+            <div class="screenshot-url-bar">http://localhost/restorent/waiter/order.php?table=02</div>
+        </div>
+        <div class="screenshot-body">
+            
+    <div style="display: flex; gap: 8px; height: 100%;">
+        <div style="width: 55%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px;">
+            <input type="text" placeholder="Search dishes..." value="Paneer" style="width: 100%; padding: 3px 6px; font-size: 10px; border: 1px solid #cbd5e1; border-radius: 3px; margin-bottom: 6px;">
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #f1f5f9; padding: 4px 0;">
+                <div><div style="font-weight: bold; font-size: 11px;">Paneer Butter Masala</div><span style="font-size: 10px;">₹240</span></div>
+                <button style="border: 1px solid #cbd5e1; background: #f8fafc; padding: 2px 6px; font-size: 10px; border-radius: 2px;">+ Add</button>
+            </div>
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #f1f5f9; padding: 4px 0;">
+                <div><div style="font-weight: bold; font-size: 11px;">Paneer Tikka Masala</div><span style="font-size: 10px;">₹260</span></div>
+                <button style="border: 1px solid #cbd5e1; background: #f8fafc; padding: 2px 6px; font-size: 10px; border-radius: 2px;">+ Add</button>
+            </div>
+        </div>
+        <div style="width: 45%; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <div style="font-weight: bold; font-size: 11px; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px;">Table 2 Order Cart</div>
+                <div style="margin-top: 4px; font-size: 10px;">
+                    <div style="display: flex; justify-content: space-between;"><span>2x Paneer Butter Masala</span><strong>₹480</strong></div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 2px;"><span>4x Butter Roti</span><strong>₹80</strong></div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 2px;"><span>1x Jeera Rice</span><strong>₹140</strong></div>
+                </div>
+            </div>
+            <div>
+                <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 11px; border-top: 1px solid #cbd5e1; padding-top: 3px;">
+                    <span>Total:</span><span>₹700.00</span>
+                </div>
+                <button style="width: 100%; background: #16a34a; color: #fff; border: none; padding: 4px; border-radius: 3px; font-size: 11px; font-weight: bold; margin-top: 4px;">Send to Kitchen (KOT)</button>
+            </div>
+        </div>
+    </div>
+    
+        </div>
+    </div>
+
+    <div style="margin-top: 15px;">
+        <div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ This is the mobile order-taking pad page for floor waiters.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ Waiters can search menu items, adjust quantities, add special cooking notes, and assemble cart items.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ Clicking 'Send to Kitchen' dispatches the order to the kitchen KDS and updates table status.</div>
+
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">17</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    
+    <div style="font-size: 18px; font-weight: bold; text-decoration: underline; margin-bottom: 8px; color: #000000;">Kitchen Display System (KDS):</div>
+    
+    <div class="screenshot-frame">
+        <div class="screenshot-top-bar">
+            <div class="screenshot-tabs">
+                <div class="screenshot-tab">Restaurant Web &times;</div>
+            </div>
+            <div class="screenshot-url-bar">http://localhost/restorent/kitchen/index.php</div>
+        </div>
+        <div class="screenshot-body">
+            
+    <div style="background: #1e293b; color: #fff; padding: 6px 12px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <span style="font-weight: bold; font-size: 12px;">Kitchen Display System (KDS) &bull; Live Orders</span>
+        <span style="font-size: 10px; background: #dc2626; padding: 2px 6px; border-radius: 3px;">3 Active Orders</span>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;">
+        <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px;">
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px;">
+                <strong>Table #02</strong>
+                <span style="font-size: 9.5px; color: #dc2626;">04m 12s</span>
+            </div>
+            <div style="font-size: 10px; margin-top: 4px;">
+                <div>2x Paneer Butter Masala</div>
+                <div style="font-size: 8.5px; color: #dc2626;">* Less spicy</div>
+                <div>4x Butter Roti</div>
+                <div>1x Jeera Rice</div>
+            </div>
+            <button style="width: 100%; background: #d97706; color: #fff; border: none; padding: 3px; font-size: 9.5px; border-radius: 2px; margin-top: 6px;">Start Cooking</button>
+        </div>
+        <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px;">
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px;">
+                <strong>Table #05</strong>
+                <span style="font-size: 9.5px; color: #d97706;">12m 45s</span>
+            </div>
+            <div style="font-size: 10px; margin-top: 4px;">
+                <div>1x Veg Kolhapuri</div>
+                <div>3x Cheese Garlic Naan</div>
+            </div>
+            <button style="width: 100%; background: #16a34a; color: #fff; border: none; padding: 3px; font-size: 9.5px; border-radius: 2px; margin-top: 6px;">Mark Ready</button>
+        </div>
+        <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px;">
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px;">
+                <strong>Table #07</strong>
+                <span style="font-size: 9.5px; color: #16a34a;">18m 05s</span>
+            </div>
+            <div style="font-size: 10px; margin-top: 4px;">
+                <div>1x Dal Tadka</div>
+                <div>2x Jeera Rice</div>
+            </div>
+            <button style="width: 100%; background: #334155; color: #fff; border: none; padding: 3px; font-size: 9.5px; border-radius: 2px; margin-top: 6px;">Dispatched</button>
+        </div>
+    </div>
+    
+        </div>
+    </div>
+
+    <div style="margin-top: 15px;">
+        <div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ This is the Kitchen Display System (KDS) page of the website.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ Kitchen staff can view incoming tickets, table numbers, item quantities, and custom cooking instructions.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ Chefs can update order status from Cooking to Ready to notify waiters for dish pickup.</div>
+
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">18</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    
+    <div style="font-size: 18px; font-weight: bold; text-decoration: underline; margin-bottom: 8px; color: #000000;">Kitchen Order Ticket (KOT) Slip:</div>
+    
+    <div class="screenshot-frame">
+        <div class="screenshot-top-bar">
+            <div class="screenshot-tabs">
+                <div class="screenshot-tab">Restaurant Web &times;</div>
+            </div>
+            <div class="screenshot-url-bar">http://localhost/restorent/kitchen/kot.php?order_id=1042</div>
+        </div>
+        <div class="screenshot-body">
+            
+    <div style="display: flex; justify-content: center; align-items: center; height: 100%;">
+        <div style="width: 290px; background: #fff; border: 1px dashed #000; padding: 8px 12px; font-family: monospace; font-size: 10.5px; line-height: 1.35;">
+            <div style="text-align: center; font-weight: bold; border-bottom: 1px dashed #000; padding-bottom: 3px;">
+                *** KITCHEN ORDER TICKET (KOT) ***<br>
+                SMART RESTAURANT
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 4px;">
+                <span>KOT #: 1042</span>
+                <span>TABLE #: 02</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #000; padding-bottom: 2px; margin-bottom: 4px;">
+                <span>WAITER: Devang S.</span>
+                <span>TIME: 20:42</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;"><span>2x PANEER BUTTER MASALA</span><span>[ 2 ]</span></div>
+            <div style="font-size: 9px;">* Less spicy, extra gravy</div>
+            <div style="display: flex; justify-content: space-between; margin-top: 2px;"><span>4x BUTTER TANDOORI ROTI</span><span>[ 4 ]</span></div>
+            <div style="display: flex; justify-content: space-between; margin-top: 2px;"><span>1x JEERA RICE (FULL)</span><span>[ 1 ]</span></div>
+            <div style="border-top: 1px dashed #000; margin-top: 6px; padding-top: 3px; text-align: center; font-weight: bold;">
+                TOTAL ITEMS: 3 | TOTAL UNITS: 7<br>
+                --- KITCHEN COPY ---
+            </div>
+        </div>
+    </div>
+    
+        </div>
+    </div>
+
+    <div style="margin-top: 15px;">
+        <div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ This is the Kitchen Order Ticket (KOT) print slip page.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ It generates a high-contrast 80mm monospace format suitable for standard thermal POS printers.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ Kitchen helpers can clip this ticket onto the prep counter to assemble dishes accurately.</div>
+
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">19</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    
+    <div style="font-size: 18px; font-weight: bold; text-decoration: underline; margin-bottom: 8px; color: #000000;">Cashier Billing POS Screen:</div>
+    
+    <div class="screenshot-frame">
+        <div class="screenshot-top-bar">
+            <div class="screenshot-tabs">
+                <div class="screenshot-tab">Restaurant Web &times;</div>
+            </div>
+            <div class="screenshot-url-bar">http://localhost/restorent/cashier/index.php?table=03</div>
+        </div>
+        <div class="screenshot-body">
+            
+    <div style="display: flex; gap: 8px; height: 100%;">
+        <div style="width: 52%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px;">
+            <div style="font-weight: bold; font-size: 11px; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px;">Invoice for Table #03</div>
+            <table style="width: 100%; font-size: 9.5px; border-collapse: collapse; margin-top: 4px;">
+                <tr style="border-bottom: 1px solid #f1f5f9;"><td>1x Veg Manchow Soup</td><td style="text-align: right;">₹130.00</td></tr>
+                <tr style="border-bottom: 1px solid #f1f5f9;"><td>2x Paneer Angara</td><td style="text-align: right;">₹520.00</td></tr>
+                <tr style="border-bottom: 1px solid #f1f5f9;"><td>6x Butter Roti</td><td style="text-align: right;">₹150.00</td></tr>
+                <tr style="border-bottom: 1px solid #f1f5f9;"><td>1x Dal Makhani</td><td style="text-align: right;">₹220.00</td></tr>
+                <tr><td>2x Gulab Jamun</td><td style="text-align: right;">₹140.00</td></tr>
+            </table>
+            <div style="border-top: 1px solid #cbd5e1; margin-top: 4px; padding-top: 2px; font-size: 9.5px;">
+                <div style="display: flex; justify-content: space-between;"><span>Subtotal:</span><span>₹1,160.00</span></div>
+                <div style="display: flex; justify-content: space-between;"><span>Discount:</span><span>- ₹60.00</span></div>
+                <div style="display: flex; justify-content: space-between;"><span>GST (5%):</span><span>+ ₹55.00</span></div>
+                <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 10.5px; border-top: 1px dashed #cbd5e1; padding-top: 2px;"><span>Grand Total:</span><span>₹1,155.00</span></div>
+            </div>
+        </div>
+        <div style="width: 48%; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <div style="font-weight: bold; font-size: 10.5px; margin-bottom: 4px;">Payment Modes</div>
+                <button style="width: 100%; background: #16a34a; color: #fff; border: none; padding: 4px; border-radius: 3px; font-size: 10px; margin-bottom: 4px;">Cash Payment</button>
+                <button style="width: 100%; background: #0284c7; color: #fff; border: none; padding: 4px; border-radius: 3px; font-size: 10px; margin-bottom: 4px;">UPI QR Code</button>
+                <button style="width: 100%; background: #475569; color: #fff; border: none; padding: 4px; border-radius: 3px; font-size: 10px; margin-bottom: 4px;">Card Payment</button>
+            </div>
+            <div>
+                <button style="width: 100%; background: #d97706; color: #fff; border: none; padding: 4px; border-radius: 3px; font-weight: bold; font-size: 10px;">Split Bill &rarr;</button>
+                <button style="width: 100%; background: #1e293b; color: #fff; border: none; padding: 4px; border-radius: 3px; font-size: 10px; margin-top: 4px;">Print Tax Invoice</button>
+            </div>
+        </div>
+    </div>
+    
+        </div>
+    </div>
+
+    <div style="margin-top: 15px;">
+        <div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ This is the cashier billing POS screen of the website.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ Cashiers can review table orders, apply discount vouchers, and calculate 5% GST automatically.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ It supports multiple settlement tenders including Cash, UPI QR, and Card payment.</div>
+
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">20</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    
+    <div style="font-size: 18px; font-weight: bold; text-decoration: underline; margin-bottom: 8px; color: #000000;">Split Bill Settlement Screen:</div>
+    
+    <div class="screenshot-frame">
+        <div class="screenshot-top-bar">
+            <div class="screenshot-tabs">
+                <div class="screenshot-tab">Restaurant Web &times;</div>
+            </div>
+            <div class="screenshot-url-bar">http://localhost/restorent/cashier/split_bill.php?order_id=1042</div>
+        </div>
+        <div class="screenshot-body">
+            
+    <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 8px;">
+        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;">
+            <div><strong>Split Bill Settlement</strong> (Table #03)</div>
+            <div>Total: <strong>₹1,500.00</strong></div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 10px 0;">
+            <div style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; text-align: center;">
+                <div style="font-size: 10px;">Person 1 Share</div>
+                <div style="font-weight: bold; font-size: 13px; margin: 2px 0;">₹500.00</div>
+                <span style="font-size: 9px; color: #16a34a; font-weight: bold;">PAID (CASH)</span>
+            </div>
+            <div style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; text-align: center;">
+                <div style="font-size: 10px;">Person 2 Share</div>
+                <div style="font-weight: bold; font-size: 13px; margin: 2px 0;">₹500.00</div>
+                <span style="font-size: 9px; color: #16a34a; font-weight: bold;">PAID (UPI)</span>
+            </div>
+            <div style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; text-align: center;">
+                <div style="font-size: 10px;">Person 3 Share</div>
+                <div style="font-weight: bold; font-size: 13px; margin: 2px 0;">₹500.00</div>
+                <span style="font-size: 9px; color: #dc2626; font-weight: bold;">PENDING</span>
+            </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 10px; background: #f8fafc; padding: 4px 6px; border-radius: 3px;">
+            <span>Collected: ₹1,000.00</span>
+            <span style="color: #dc2626; font-weight: bold;">Balance: ₹500.00</span>
+        </div>
+    </div>
+    
+        </div>
+    </div>
+
+    <div style="margin-top: 15px;">
+        <div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ This is the split bill settlement screen of the website.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ It allows dining parties to divide bills equally across 2 or 3 persons.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ Each person can settle their share through different payment methods independently.</div>
+
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">21</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    
+    <div style="font-size: 18px; font-weight: bold; text-decoration: underline; margin-bottom: 8px; color: #000000;">Menu Catalog & Dish Management:</div>
+    
+    <div class="screenshot-frame">
+        <div class="screenshot-top-bar">
+            <div class="screenshot-tabs">
+                <div class="screenshot-tab">Restaurant Web &times;</div>
+            </div>
+            <div class="screenshot-url-bar">http://localhost/restorent/admin/menu.php</div>
+        </div>
+        <div class="screenshot-body">
+            
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+        <span style="font-weight: bold; font-size: 11px;">Food Menu Items (48 Dishes)</span>
+        <button style="background: #1e293b; color: #fff; border: none; padding: 2px 6px; border-radius: 3px; font-size: 9.5px;">+ Add New Item</button>
+    </div>
+    <table style="width: 100%; font-size: 9.5px; border-collapse: collapse; background: #fff; border: 1px solid #cbd5e1;">
+        <tr style="background: #f1f5f9; border-bottom: 1px solid #cbd5e1;">
+            <th style="padding: 3px 5px;">ID</th><th>Dish Name</th><th>Category</th><th>Price</th><th>Type</th><th>Status</th><th>Action</th>
+        </tr>
+        <tr style="border-bottom: 1px solid #f1f5f9;">
+            <td style="padding: 3px 5px;">#101</td><td>Paneer Butter Masala</td><td>Main Course</td><td>₹240.00</td><td>Veg</td><td>Available</td><td>Edit</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #f1f5f9;">
+            <td style="padding: 3px 5px;">#102</td><td>Dal Tadka Special</td><td>Main Course</td><td>₹180.00</td><td>Veg</td><td>Available</td><td>Edit</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #f1f5f9;">
+            <td style="padding: 3px 5px;">#103</td><td>Chicken Biryani Dum</td><td>Rice</td><td>₹290.00</td><td>Non-Veg</td><td>Sold Out</td><td>Edit</td>
+        </tr>
+        <tr>
+            <td style="padding: 3px 5px;">#104</td><td>Butter Garlic Naan</td><td>Breads</td><td>₹55.00</td><td>Veg</td><td>Available</td><td>Edit</td>
+        </tr>
+    </table>
+    
+        </div>
+    </div>
+
+    <div style="margin-top: 15px;">
+        <div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ This is the menu catalog and dish management page of the website.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ Administrators can add, edit, update prices, or toggle dish availability.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ Items marked as 'Sold Out' are automatically disabled on customer QR menus.</div>
+
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">22</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    
+    <div style="font-size: 18px; font-weight: bold; text-decoration: underline; margin-bottom: 8px; color: #000000;">Dining Tables Management Page:</div>
+    
+    <div class="screenshot-frame">
+        <div class="screenshot-top-bar">
+            <div class="screenshot-tabs">
+                <div class="screenshot-tab">Restaurant Web &times;</div>
+            </div>
+            <div class="screenshot-url-bar">http://localhost/restorent/admin/tables.php</div>
+        </div>
+        <div class="screenshot-body">
+            
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+        <span style="font-weight: bold; font-size: 11px;">Restaurant Dining Tables (10 Tables)</span>
+        <button style="background: #1e293b; color: #fff; border: none; padding: 2px 6px; border-radius: 3px; font-size: 9.5px;">+ Add Table</button>
+    </div>
+    <table style="width: 100%; font-size: 9.5px; border-collapse: collapse; background: #fff; border: 1px solid #cbd5e1;">
+        <tr style="background: #f1f5f9; border-bottom: 1px solid #cbd5e1;">
+            <th style="padding: 3px 5px;">Table No</th><th>Capacity</th><th>Location</th><th>QR Token</th><th>Live Status</th><th>Action</th>
+        </tr>
+        <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 3px 5px;">Table 1</td><td>4 Chairs</td><td>Main Hall</td><td>T01-A9F2</td><td>Free</td><td>Edit</td></tr>
+        <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 3px 5px;">Table 2</td><td>4 Chairs</td><td>Main Hall</td><td>T02-B8E3</td><td>Occupied</td><td>Edit</td></tr>
+        <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 3px 5px;">Table 3</td><td>4 Chairs</td><td>AC Section</td><td>T03-C7D4</td><td>Billing</td><td>Edit</td></tr>
+        <tr><td style="padding: 3px 5px;">Table 4</td><td>6 Chairs</td><td>AC Section</td><td>T04-D6C5</td><td>Free</td><td>Edit</td></tr>
+    </table>
+    
+        </div>
+    </div>
+
+    <div style="margin-top: 15px;">
+        <div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ This is the dining table management page of the website.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ Administrators can configure table capacities, floor zones, and unique QR tokens.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ It allows assigning new tables to keep the physical restaurant floor updated.</div>
+
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">23</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    
+    <div style="font-size: 18px; font-weight: bold; text-decoration: underline; margin-bottom: 8px; color: #000000;">Table QR Code Standee Generator:</div>
+    
+    <div class="screenshot-frame">
+        <div class="screenshot-top-bar">
+            <div class="screenshot-tabs">
+                <div class="screenshot-tab">Restaurant Web &times;</div>
+            </div>
+            <div class="screenshot-url-bar">http://localhost/restorent/admin/qr_menu.php?table=04</div>
+        </div>
+        <div class="screenshot-body">
+            
+    <div style="display: flex; justify-content: center; align-items: center; height: 100%;">
+        <div style="width: 240px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; text-align: center;">
+            <div style="font-weight: bold; font-size: 13px; color: #1e293b;">TABLE #04 STANDEE</div>
+            <div style="font-size: 10px; color: #64748b; margin-bottom: 8px;">Scan to view menu &amp; prices</div>
+            <div style="width: 110px; height: 110px; margin: 0 auto; background: #f1f5f9; border: 1px solid #cbd5e1; display: flex; justify-content: center; align-items: center; font-size: 10px; color: #64748b;">
+                [ QR Code Image ]
+            </div>
+            <div style="font-size: 9px; color: #64748b; margin-top: 6px;">URL: /public/menu.php?table=04</div>
+            <button style="background: #1e293b; color: #fff; border: none; padding: 3px 10px; border-radius: 3px; font-size: 10px; margin-top: 6px;">Print Standee</button>
+        </div>
+    </div>
+    
+        </div>
+    </div>
+
+    <div style="margin-top: 15px;">
+        <div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ This is the QR code standee generator page of the website.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ The system uses the QRServer API to dynamically produce vector QR codes for each table.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ Staff can print these standees to place on dining tables for contactless menu access.</div>
+
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">24</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    
+    <div style="font-size: 18px; font-weight: bold; text-decoration: underline; margin-bottom: 8px; color: #000000;">Staff Workforce Management Page:</div>
+    
+    <div class="screenshot-frame">
+        <div class="screenshot-top-bar">
+            <div class="screenshot-tabs">
+                <div class="screenshot-tab">Restaurant Web &times;</div>
+            </div>
+            <div class="screenshot-url-bar">http://localhost/restorent/admin/staff.php</div>
+        </div>
+        <div class="screenshot-body">
+            
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+        <span style="font-weight: bold; font-size: 11px;">Staff Master Directory (8 Employees)</span>
+        <button style="background: #1e293b; color: #fff; border: none; padding: 2px 6px; border-radius: 3px; font-size: 9.5px;">+ Add Staff</button>
+    </div>
+    <table style="width: 100%; font-size: 9.5px; border-collapse: collapse; background: #fff; border: 1px solid #cbd5e1;">
+        <tr style="background: #f1f5f9; border-bottom: 1px solid #cbd5e1;">
+            <th style="padding: 3px 5px;">Code</th><th>Staff Name</th><th>Designation</th><th>Contact</th><th>Base Wage</th><th>Status</th>
+        </tr>
+        <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 3px 5px;">EMP-W01</td><td>Devang Sanchala</td><td>Head Waiter</td><td>9898259001</td><td>₹18,000</td><td>Active</td></tr>
+        <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 3px 5px;">EMP-W02</td><td>Parth Solanki</td><td>Senior Waiter</td><td>9898259002</td><td>₹16,000</td><td>Active</td></tr>
+        <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 3px 5px;">EMP-K01</td><td>Ramesh Maharaj</td><td>Head Chef</td><td>9898259003</td><td>₹25,000</td><td>Active</td></tr>
+        <tr><td style="padding: 3px 5px;">EMP-C01</td><td>Bhavin Joshi</td><td>Cashier</td><td>9898259004</td><td>₹20,000</td><td>Active</td></tr>
+    </table>
+    
+        </div>
+    </div>
+
+    <div style="margin-top: 15px;">
+        <div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ This is the staff workforce management page of the website.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ Management can record employee contact details, job designations, and agreed base wages.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ It forms the foundation for daily attendance tracking and automated monthly payroll.</div>
+
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">25</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    
+    <div style="font-size: 18px; font-weight: bold; text-decoration: underline; margin-bottom: 8px; color: #000000;">Staff Daily Attendance Register:</div>
+    
+    <div class="screenshot-frame">
+        <div class="screenshot-top-bar">
+            <div class="screenshot-tabs">
+                <div class="screenshot-tab">Restaurant Web &times;</div>
+            </div>
+            <div class="screenshot-url-bar">http://localhost/restorent/admin/attendance.php</div>
+        </div>
+        <div class="screenshot-body">
+            
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+        <span style="font-weight: bold; font-size: 11px;">Daily Attendance Register &bull; Today's Shift</span>
+        <button style="background: #16a34a; color: #fff; border: none; padding: 2px 6px; border-radius: 3px; font-size: 9.5px;">Mark Today's Shift</button>
+    </div>
+    <table style="width: 100%; font-size: 9.5px; border-collapse: collapse; background: #fff; border: 1px solid #cbd5e1;">
+        <tr style="background: #f1f5f9; border-bottom: 1px solid #cbd5e1;">
+            <th style="padding: 3px 5px;">Code</th><th>Staff Name</th><th>In Time</th><th>Out Time</th><th>Total Hours</th><th>Status</th>
+        </tr>
+        <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 3px 5px;">EMP-W01</td><td>Devang Sanchala</td><td>10:00 AM</td><td>07:00 PM</td><td>9.0 Hrs</td><td>Present</td></tr>
+        <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 3px 5px;">EMP-W02</td><td>Parth Solanki</td><td>10:05 AM</td><td>07:15 PM</td><td>9.2 Hrs</td><td>Present</td></tr>
+        <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 3px 5px;">EMP-K01</td><td>Ramesh Maharaj</td><td>09:30 AM</td><td>08:00 PM</td><td>10.5 Hrs</td><td>Present</td></tr>
+        <tr><td style="padding: 3px 5px;">EMP-C01</td><td>Bhavin Joshi</td><td>10:00 AM</td><td>07:00 PM</td><td>9.0 Hrs</td><td>Present</td></tr>
+    </table>
+    
+        </div>
+    </div>
+
+    <div style="margin-top: 15px;">
+        <div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ This is the daily staff attendance register page of the website.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ Managers can track shift arrival times, departure times, and total work hours per employee.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ These attendance logs automatically feed into the monthly salary calculation engine.</div>
+
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">26</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    
+    <div style="font-size: 18px; font-weight: bold; text-decoration: underline; margin-bottom: 8px; color: #000000;">Monthly Staff Salary & Payroll:</div>
+    
+    <div class="screenshot-frame">
+        <div class="screenshot-top-bar">
+            <div class="screenshot-tabs">
+                <div class="screenshot-tab">Restaurant Web &times;</div>
+            </div>
+            <div class="screenshot-url-bar">http://localhost/restorent/admin/salary.php</div>
+        </div>
+        <div class="screenshot-body">
+            
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+        <span style="font-weight: bold; font-size: 11px;">Staff Payroll Register (26 Working Days Formula)</span>
+        <button style="background: #16a34a; color: #fff; border: none; padding: 2px 6px; border-radius: 3px; font-size: 9.5px;">Run Monthly Payroll</button>
+    </div>
+    <table style="width: 100%; font-size: 9px; border-collapse: collapse; background: #fff; border: 1px solid #cbd5e1;">
+        <tr style="background: #f1f5f9; border-bottom: 1px solid #cbd5e1;">
+            <th style="padding: 3px 5px;">Code</th><th>Staff Name</th><th>Base</th><th>Present/26</th><th>Deduction</th><th>Overtime</th><th>Net Salary</th><th>Status</th>
+        </tr>
+        <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 3px 5px;">EMP-W01</td><td>Devang Sanchala</td><td>₹18,000</td><td>26 Days</td><td>₹0.00</td><td>+ ₹1,200</td><td>₹19,200.00</td><td>Disbursed</td></tr>
+        <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 3px 5px;">EMP-W02</td><td>Parth Solanki</td><td>₹16,000</td><td>25 Days</td><td>- ₹615</td><td>+ ₹600</td><td>₹15,985.00</td><td>Disbursed</td></tr>
+        <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 3px 5px;">EMP-K01</td><td>Ramesh Maharaj</td><td>₹25,000</td><td>26 Days</td><td>₹0.00</td><td>+ ₹2,400</td><td>₹27,400.00</td><td>Disbursed</td></tr>
+        <tr><td style="padding: 3px 5px;">EMP-C01</td><td>Bhavin Joshi</td><td>₹20,000</td><td>24 Days</td><td>- ₹1,538</td><td>₹0.00</td><td>₹18,462.00</td><td>Disbursed</td></tr>
+    </table>
+    
+        </div>
+    </div>
+
+    <div style="margin-top: 15px;">
+        <div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ This is the monthly staff salary and payroll management page.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ The system automatically computes base salary based on 26 standard working days.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ It deducts unexcused absent days and adds 1.5x overtime hourly bonuses automatically.</div>
+
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">27</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    
+    <div style="font-size: 18px; font-weight: bold; text-decoration: underline; margin-bottom: 8px; color: #000000;">User Roles & Access Control Page:</div>
+    
+    <div class="screenshot-frame">
+        <div class="screenshot-top-bar">
+            <div class="screenshot-tabs">
+                <div class="screenshot-tab">Restaurant Web &times;</div>
+            </div>
+            <div class="screenshot-url-bar">http://localhost/restorent/admin/users.php</div>
+        </div>
+        <div class="screenshot-body">
+            
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+        <span style="font-weight: bold; font-size: 11px;">User Accounts &amp; Permissions</span>
+        <button style="background: #1e293b; color: #fff; border: none; padding: 2px 6px; border-radius: 3px; font-size: 9.5px;">+ Create User</button>
+    </div>
+    <table style="width: 100%; font-size: 9.5px; border-collapse: collapse; background: #fff; border: 1px solid #cbd5e1;">
+        <tr style="background: #f1f5f9; border-bottom: 1px solid #cbd5e1;">
+            <th style="padding: 3px 5px;">ID</th><th>Username</th><th>Display Name</th><th>Role Assigned</th><th>Account Status</th><th>Action</th>
+        </tr>
+        <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 3px 5px;">#1</td><td>admin</td><td>Brijesh Tankariya</td><td>Administrator</td><td>Active</td><td>Edit</td></tr>
+        <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 3px 5px;">#2</td><td>devang_waiter</td><td>Devang Sanchala</td><td>Floor Waiter</td><td>Active</td><td>Edit</td></tr>
+        <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 3px 5px;">#3</td><td>parth_waiter</td><td>Parth Solanki</td><td>Floor Waiter</td><td>Active</td><td>Edit</td></tr>
+        <tr><td style="padding: 3px 5px;">#4</td><td>cashier_desk</td><td>Bhavin Joshi</td><td>Cashier</td><td>Active</td><td>Edit</td></tr>
+    </table>
+    
+        </div>
+    </div>
+
+    <div style="margin-top: 15px;">
+        <div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ This is the user roles and security access control page of the website.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ Admins can grant role permissions (Admin, Waiter, Cashier, Kitchen) with password hashing.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ It protects sensitive financial records and restricts panel access strictly by assigned roles.</div>
+
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">28</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    
+    <div style="font-size: 18px; font-weight: bold; text-decoration: underline; margin-bottom: 8px; color: #000000;">Sales Reports & Analytics Page:</div>
+    
+    <div class="screenshot-frame">
+        <div class="screenshot-top-bar">
+            <div class="screenshot-tabs">
+                <div class="screenshot-tab">Restaurant Web &times;</div>
+            </div>
+            <div class="screenshot-url-bar">http://localhost/restorent/reports.php</div>
+        </div>
+        <div class="screenshot-body">
+            
+    <div style="display: flex; gap: 8px; height: 100%;">
+        <div style="width: 50%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px;">
+            <div style="font-weight: bold; font-size: 10.5px; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px;">Top 5 Selling Food Dishes</div>
+            <table style="width: 100%; font-size: 9.5px; margin-top: 4px;">
+                <tr><td>1. Paneer Butter Masala</td><td style="text-align: right; font-weight: bold;">38 Orders</td></tr>
+                <tr><td>2. Butter Tandoori Roti</td><td style="text-align: right; font-weight: bold;">114 Orders</td></tr>
+                <tr><td>3. Dal Tadka Special</td><td style="text-align: right; font-weight: bold;">29 Orders</td></tr>
+                <tr><td>4. Jeera Rice (Full)</td><td style="text-align: right; font-weight: bold;">24 Orders</td></tr>
+                <tr><td>5. Masala Buttermilk</td><td style="text-align: right; font-weight: bold;">42 Orders</td></tr>
+            </table>
+        </div>
+        <div style="width: 50%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px;">
+            <div style="font-weight: bold; font-size: 10.5px; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px;">Waiter Performance</div>
+            <table style="width: 100%; font-size: 9.5px; margin-top: 4px;">
+                <tr><td>Devang Sanchala</td><td style="text-align: right; font-weight: bold;">46 Orders (₹26,450)</td></tr>
+                <tr><td>Parth Solanki</td><td style="text-align: right; font-weight: bold;">38 Orders (₹22,200)</td></tr>
+                <tr><td>Avg Punch Time</td><td style="text-align: right; font-weight: bold; color: #16a34a;">28 Seconds</td></tr>
+                <tr><td>KOT Delivery Rate</td><td style="text-align: right; font-weight: bold; color: #16a34a;">100% On-Time</td></tr>
+            </table>
+        </div>
+    </div>
+    
+        </div>
+    </div>
+
+    <div style="margin-top: 15px;">
+        <div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ This is the business sales reports and analytics page of the website.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ Managers can view daily top-selling culinary items and individual waiter performance metrics.</div>
+<div class="bullet-item" style="margin: 8px 0; font-size: 14.5px;">➢ It assists management in forecasting inventory needs and rewarding productive floor staff.</div>
+
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">29</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    <div class="main-title-underlined">Future Enhancement</div>
+    
+    <div style="margin-top: 30px;">
+        <div class="bullet-item" style="margin: 20px 0; font-size: 15px; line-height: 1.8;">
+            ❖ Add real-time WebSocket communication between waiter mobile pads and kitchen display screens.
+        </div>
+        <div class="bullet-item" style="margin: 20px 0; font-size: 15px; line-height: 1.8;">
+            ❖ Integrate direct UPI payment gateways (Razorpay / PhonePe) for automated online customer checkout.
+        </div>
+        <div class="bullet-item" style="margin: 20px 0; font-size: 15px; line-height: 1.8;">
+            ❖ Implement AI-based sales demand forecasting to optimize daily kitchen grocery procurement.
+        </div>
+        <div class="bullet-item" style="margin: 20px 0; font-size: 15px; line-height: 1.8;">
+            ❖ Provide native mobile application support (Android / iOS) for waiters and delivery tracking.
+        </div>
+        <div class="bullet-item" style="margin: 20px 0; font-size: 15px; line-height: 1.8;">
+            ❖ Enable automated WhatsApp invoice alerts and customer loyalty reward points on checkout.
+        </div>
+        <div class="bullet-item" style="margin: 20px 0; font-size: 15px; line-height: 1.8;">
+            ❖ Introduce cloud-based multi-branch data synchronization for restaurant chain operations.
+        </div>
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">30</div>
+        </div>
+    </div>
+    
+    <div class="page-wrapper">
+        <div class="page-border">
+            <div style="flex: 1; display: flex; flex-direction: column;">
+                <div class="top-header-title">Smart Restaurant Management System</div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start;">
+                    
+    <div class="main-title-underlined">Webliography</div>
+    
+    <div style="margin-top: 35px; font-size: 15.5px; line-height: 2.2;">
+        <div class="bullet-item">➢ https://www.php.net/</div>
+        <div class="bullet-item">➢ https://www.mysql.com/</div>
+        <div class="bullet-item">➢ https://getbootstrap.com/</div>
+        <div class="bullet-item">➢ https://developer.mozilla.org/</div>
+        <div class="bullet-item">➢ https://goqr.me/</div>
+        <div class="bullet-item">➢ https://www.w3schools.com/</div>
+    </div>
+    
+                </div>
+            </div>
+            <div class="bottom-footer-number">31</div>
+        </div>
+    </div>
+    
+</body>
+</html>
