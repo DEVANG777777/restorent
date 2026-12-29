@@ -4,18 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ page_title }} | Smart Restaurant</title>
+    <script>
+        (function(){var t=localStorage.getItem('sr_app_theme_v1')||'white';if(t!=='charcoal'&&t!=='white')t='white';document.documentElement.setAttribute('data-theme',t);})();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=3.0">
     <style>
-        .bestseller-badge { background:#fef3c7; color:#b45309; border-radius:999px; font-size:11px; font-weight:800; padding:2px 8px; margin-left:6px; }
         .qr-order-form .tap-menu-list { max-height: 60vh; overflow-y: auto; }
-        .veg-dot { display:inline-block; width:10px; height:10px; border-radius:2px; border:2px solid; margin-right:4px; vertical-align:middle; }
-        .veg-dot.veg { background:#16a34a; border-color:#16a34a; }
-        .veg-dot.nonveg { background:#dc2626; border-color:#dc2626; }
-        .success-box { background:#dcfce7; border:1px solid #86efac; border-radius:8px; color:#15803d; font-weight:700; padding:18px; text-align:center; margin:18px 0; font-size:16px; }
-        .error-box   { background:#fee2e2; border:1px solid #fca5a5; border-radius:8px; color:#dc2626; font-weight:700; padding:14px; margin:10px 0; }
     </style>
 </head>
 <body>
@@ -27,6 +24,10 @@
             {% else %}
                 <p>Digital Menu</p>
             {% endif %}
+            <div class="theme-switcher" role="group" aria-label="Theme Switcher">
+                <button type="button" class="theme-btn" data-theme-choice="white" onclick="srSetTheme('white')" title="White + Tomato (Light Theme)">☀️ White</button>
+                <button type="button" class="theme-btn" data-theme-choice="charcoal" onclick="srSetTheme('charcoal')" title="Charcoal + Red (Dark Theme)">🌙 Charcoal</button>
+            </div>
         </header>
 
         {% if order_success %}
@@ -179,6 +180,6 @@ function applyQrFilters(q, vf) {
     });
 }
 </script>
-<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}?v=3.0"></script>
 </body>
 </html>

@@ -84,7 +84,7 @@ def main():
             maximized=True,
             text_select=True,
             zoomable=True,
-            background_color='#f9cece',
+            background_color='#f7f7f8',
         )
         api._window = window
 

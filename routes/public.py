@@ -1,7 +1,7 @@
 import secrets
 from flask import Blueprint, render_template, request
 from database import get_db
-from helpers import log_activity
+from helpers import log_activity, sync_table_status
 
 public_bp = Blueprint('public', __name__, url_prefix='/public')
 
@@ -44,7 +44,14 @@ def menu():
         else:
             try:
                 existing = db.execute(
-                    'SELECT id FROM orders WHERE table_id = ? AND status = "pending" ORDER BY id DESC LIMIT 1',
+                    """
+                    SELECT id, discount, tax
+                    FROM orders
+                    WHERE table_id = ?
+                    AND status IN ("pending", "preparing", "served", "bill_pending")
+                    ORDER BY id DESC
+                    LIMIT 1
+                    """,
                     (table_id,),
                 ).fetchone()
 
@@ -66,7 +73,6 @@ def menu():
                         (order_number, table_id, waiter_id, notes),
                     )
                     order_id = int(cur.lastrowid)
-                    db.execute('UPDATE restaurant_tables SET status = "occupied" WHERE id = ?', (table_id,))
 
                 for item_id, qty in selected.items():
                     menu_item = db.execute(
@@ -89,7 +95,15 @@ def menu():
                     (order_id,),
                 ).fetchone()
                 subtotal = round(float(subtotal_row[0]), 2) if subtotal_row else 0.0
-                db.execute('UPDATE orders SET subtotal = ?, total = ? WHERE id = ?', (subtotal, subtotal, order_id))
+                db.execute(
+                    """
+                    UPDATE orders
+                    SET subtotal = ?, discount = 0, tax = 0, total = ?, status = "pending"
+                    WHERE id = ?
+                    """,
+                    (subtotal, subtotal, order_id),
+                )
+                sync_table_status(table_id)
                 db.commit()
 
                 log_activity('ORDER_PLACED', f"QR self-order placed for Table {table['table_number']} | Order #{order_id}")

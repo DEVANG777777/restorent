@@ -2,7 +2,7 @@ import secrets
 from datetime import datetime
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from database import get_db
-from helpers import current_user, log_activity, login_required, parse_ts, role_required
+from helpers import current_user, log_activity, login_required, order_payable_total, parse_ts, role_required, sync_table_status
 
 waiter_bp = Blueprint('waiter', __name__, url_prefix='/waiter')
 
@@ -17,7 +17,7 @@ def index():
     for table in tables:
         active_order = db.execute(
             """
-            SELECT id, order_number, status, subtotal, total, created_at
+            SELECT id, order_number, status, subtotal, discount, tax, total, created_at
             FROM orders
             WHERE table_id = ?
             AND status IN ("pending", "preparing", "served", "bill_pending")
@@ -26,11 +26,7 @@ def index():
             """,
             (table['id'],),
         ).fetchone()
-        table_total = (
-            float(active_order['total'] or active_order['subtotal'])
-            if active_order
-            else 0.0
-        )
+        table_total = order_payable_total(active_order) if active_order else 0.0
         order_ts = parse_ts(active_order['created_at']) if active_order else 0
         table_cards.append({
             'id': table['id'],
@@ -148,7 +144,7 @@ def order():
                 """,
                 (subtotal, subtotal, notes, order_id),
             )
-            db.execute('UPDATE restaurant_tables SET status = "occupied" WHERE id = ?', (table_id,))
+            sync_table_status(table_id)
             db.commit()
 
             log_activity('ORDER_PLACED', f"Order placed for Table {table['table_number']} | Order #{order_id} | Items: {len(selected)}")

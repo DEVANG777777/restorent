@@ -70,7 +70,7 @@ def dashboard():
         bar_h = int((rev['total'] / max_rev) * chart_h) if rev['total'] > 0 else 2
         bar_h = max(bar_h, 2)
         y = chart_h - bar_h
-        fill = 'url(#barGrad)' if rev['total'] > 0 else '#fad6d6'
+        fill = 'url(#barGrad)' if rev['total'] > 0 else 'var(--surface-subtle)'
         label = f"₹{rev['total']:,.0f}" if rev['total'] > 0 else ''
         chart_bars.append({
             'x': x,

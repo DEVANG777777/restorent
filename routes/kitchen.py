@@ -1,6 +1,6 @@
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
 from database import get_db
-from helpers import can_access, format_dt, log_activity, login_required, parse_ts, role_required
+from helpers import can_access, format_dt, log_activity, login_required, parse_ts, role_required, sync_table_status
 
 kitchen_bp = Blueprint('kitchen', __name__, url_prefix='/kitchen')
 
@@ -20,13 +20,16 @@ def index():
             status = 'preparing'
 
         try:
-            order = db.execute('SELECT table_id FROM orders WHERE id = ? LIMIT 1', (order_id,)).fetchone()
+            order = db.execute(
+                'SELECT table_id, status FROM orders WHERE id = ? AND status IN ("pending", "preparing", "served") LIMIT 1',
+                (order_id,),
+            ).fetchone()
             if order:
                 db.execute('UPDATE orders SET status = ? WHERE id = ?', (status, order_id))
                 if status != 'cancelled':
                     db.execute('UPDATE order_items SET status = ? WHERE order_id = ?', (status, order_id))
                 else:
-                    db.execute('UPDATE restaurant_tables SET status = "free" WHERE id = ?', (order['table_id'],))
+                    sync_table_status(order['table_id'])
                 db.commit()
                 log_activity('KITCHEN_STATUS', f"Order #{order_id} marked as {status.upper()}")
                 flash('Order status updated.', 'success')

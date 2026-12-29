@@ -115,10 +115,10 @@ function calcChange(orderId, total) {
     if (received <= 0) { el.textContent = ''; return; }
     if (change < 0) {
         el.textContent  = '⚠️ Short by ₹' + Math.abs(change).toFixed(2);
-        el.style.color  = '#dc2626';
+        el.style.color  = 'var(--danger-ink)';
     } else {
         el.textContent  = '✅ Change: ₹' + change.toFixed(2);
-        el.style.color  = '#15803d';
+        el.style.color  = 'var(--success-ink)';
     }
 }
 

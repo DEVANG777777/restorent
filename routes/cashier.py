@@ -1,7 +1,15 @@
 import math
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from database import get_db
-from helpers import format_dt, log_activity, login_required, money, role_required
+from helpers import (
+    format_dt,
+    log_activity,
+    login_required,
+    money,
+    order_payable_total,
+    role_required,
+    sync_table_status,
+)
 
 cashier_bp = Blueprint('cashier', __name__, url_prefix='/cashier')
 
@@ -24,15 +32,27 @@ def index():
                 flash('Order not found.', 'error')
                 return redirect(url_for('cashier.index'))
 
+            if order['status'] in ('paid', 'cancelled'):
+                flash('This order is already paid or cancelled.', 'error')
+                return redirect(url_for('cashier.index'))
+
             if action == 'bill':
                 discount = max(0.0, float(request.form.get('discount') or 0))
                 tax = max(0.0, float(request.form.get('tax') or 0))
                 total = round(max(0.0, float(order['subtotal']) - discount + tax), 2)
-                db.execute(
-                    'UPDATE orders SET discount = ?, tax = ?, total = ?, status = "bill_pending" WHERE id = ?',
+                cur = db.execute(
+                    """
+                    UPDATE orders
+                    SET discount = ?, tax = ?, total = ?, status = "bill_pending"
+                    WHERE id = ? AND status IN ("pending", "preparing", "served", "bill_pending")
+                    """,
                     (discount, tax, total, order_id),
                 )
-                db.execute('UPDATE restaurant_tables SET status = "bill_pending" WHERE id = ?', (order['table_id'],))
+                if cur.rowcount == 0:
+                    db.rollback()
+                    flash('Order is already closed.', 'error')
+                    return redirect(url_for('cashier.index'))
+                sync_table_status(order['table_id'])
                 db.commit()
                 flash('Bill generated.', 'success')
 
@@ -40,23 +60,38 @@ def index():
                 mode = request.form.get('payment_mode', 'cash')
                 if mode not in ('cash', 'upi', 'card'):
                     mode = 'cash'
-                amount = float(order['total'] if float(order['total']) > 0 else order['subtotal'])
+                amount = order_payable_total(order)
+                cur = db.execute(
+                    """
+                    UPDATE orders
+                    SET status = "paid", total = ?
+                    WHERE id = ? AND status IN ("pending", "preparing", "served", "bill_pending")
+                    """,
+                    (amount, order_id),
+                )
+                if cur.rowcount == 0:
+                    db.rollback()
+                    flash('This order has already been paid or cancelled.', 'error')
+                    return redirect(url_for('cashier.index'))
+
                 db.execute(
                     'INSERT INTO payments (order_id, amount, payment_mode) VALUES (?, ?, ?)',
                     (order_id, amount, mode),
                 )
-                db.execute('UPDATE orders SET status = "paid", total = ? WHERE id = ?', (amount, order_id))
                 db.execute(
                     'UPDATE order_items SET status = "served" WHERE order_id = ? AND status != "served"',
                     (order_id,),
                 )
-                db.execute('UPDATE restaurant_tables SET status = "free" WHERE id = ?', (order['table_id'],))
+                new_table_status = sync_table_status(order['table_id'])
                 db.commit()
                 log_activity(
                     'PAYMENT',
                     f"Payment of {money(amount)} received for Order #{order_id} via {mode.upper()}",
                 )
-                flash('Payment completed and table is free.', 'success')
+                if new_table_status == 'free':
+                    flash('Payment completed and table is free.', 'success')
+                else:
+                    flash('Payment completed. Other active orders remain on this table.', 'success')
         except Exception:
             db.rollback()
             flash('Unable to process bill.', 'error')
@@ -77,7 +112,7 @@ def index():
     order_cards = []
     for order in orders:
         items = db.execute('SELECT * FROM order_items WHERE order_id = ? ORDER BY id', (order['id'],)).fetchall()
-        effective_total = float(order['total']) if float(order['total']) > 0 else float(order['subtotal'])
+        effective_total = order_payable_total(order)
         order_cards.append({
             'id': order['id'],
             'order_number': order['order_number'],
@@ -123,7 +158,7 @@ def print_bill():
     items = db.execute('SELECT * FROM order_items WHERE order_id = ? ORDER BY id', (order_id,)).fetchall()
     payments = db.execute('SELECT * FROM payments WHERE order_id = ? ORDER BY id', (order_id,)).fetchall()
     order_date = format_dt(order['created_at'], '%d/%m/%Y %H:%M')
-    effective_total = float(order['total']) if float(order['total']) > 0 else float(order['subtotal'])
+    effective_total = order_payable_total(order)
 
     return render_template(
         'cashier/print_bill.html',
@@ -159,11 +194,11 @@ def split_bill():
     ).fetchone()
 
     if not order:
-        flash('Order not found.', 'error')
+        flash('Order not found or already paid.', 'error')
         return redirect(url_for('cashier.index'))
 
     page_title = f"Split Bill - Table {order['table_number']}"
-    total = float(order['total']) if float(order['total']) > 0 else float(order['subtotal'])
+    total = order_payable_total(order)
 
     raw_parts = request.form.get('parts') or request.args.get('parts') or '2'
     try:
@@ -175,11 +210,18 @@ def split_bill():
 
     if request.method == 'POST' and request.form.get('action') == 'pay_split':
         try:
-            if order['status'] != 'bill_pending':
-                db.execute(
-                    'UPDATE orders SET total = ?, status = "bill_pending" WHERE id = ?',
-                    (total, order_id),
-                )
+            cur = db.execute(
+                """
+                UPDATE orders
+                SET status = "paid", total = ?
+                WHERE id = ? AND status IN ("pending", "preparing", "served", "bill_pending")
+                """,
+                (total, order_id),
+            )
+            if cur.rowcount == 0:
+                db.rollback()
+                flash('Order has already been paid or cancelled.', 'error')
+                return redirect(url_for('cashier.index'))
 
             base_amount = math.floor((total / parts) * 100) / 100
             remaining = total
@@ -194,12 +236,11 @@ def split_bill():
                     (order_id, amount, mode),
                 )
 
-            db.execute('UPDATE orders SET status = "paid", total = ? WHERE id = ?', (total, order_id))
             db.execute(
                 'UPDATE order_items SET status = "served" WHERE order_id = ? AND status != "served"',
                 (order_id,),
             )
-            db.execute('UPDATE restaurant_tables SET status = "free" WHERE id = ?', (order['table_id'],))
+            sync_table_status(order['table_id'])
             db.commit()
 
             log_activity('PAYMENT', f"Split payment of {money(total)} ({parts} parts) completed for Order #{order_id}")

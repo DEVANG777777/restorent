@@ -59,9 +59,9 @@ document.addEventListener('DOMContentLoaded', function () {
             toast.id = 'srZoomToast';
             toast.style.cssText =
                 'position:fixed;right:20px;bottom:20px;z-index:9999;' +
-                'background:#991b1b;color:#fff5f5;padding:8px 16px;' +
+                'background:var(--primary);color:#ffffff;padding:8px 16px;' +
                 'border-radius:999px;font-size:13px;font-weight:800;' +
-                'box-shadow:0 6px 18px rgba(0,0,0,0.22);pointer-events:none;' +
+                'box-shadow:0 6px 18px rgba(0,0,0,0.28);pointer-events:none;' +
                 'transition:opacity 0.2s ease;';
             document.body.appendChild(toast);
         }
@@ -72,6 +72,49 @@ document.addEventListener('DOMContentLoaded', function () {
             toast.style.opacity = '0';
         }, 1200);
     }
+
+    // ── Dual Theme Switcher (White + Tomato / Charcoal + Red) ────────────────
+    var THEME_KEY = 'sr_app_theme_v1';
+
+    function normalizeTheme(t) {
+        return t === 'charcoal' ? 'charcoal' : 'white';
+    }
+
+    function syncThemeButtons(theme) {
+        document.querySelectorAll('.theme-btn[data-theme-choice]').forEach(function (btn) {
+            var isMatch = btn.getAttribute('data-theme-choice') === theme;
+            btn.classList.toggle('active', isMatch);
+            btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+        });
+    }
+
+    function applyTheme(theme, announce) {
+        var clean = normalizeTheme(theme);
+        document.documentElement.setAttribute('data-theme', clean);
+        localStorage.setItem(THEME_KEY, clean);
+        syncThemeButtons(clean);
+        if (window.AndroidTheme && window.AndroidTheme.setTheme) {
+            try { window.AndroidTheme.setTheme(clean); } catch (e) {}
+        }
+        if (announce) {
+            showToast(clean === 'charcoal' ? '🌙 Charcoal + Red' : '☀️ White + Tomato');
+        }
+    }
+
+    window.srGetTheme = function () {
+        return normalizeTheme(localStorage.getItem(THEME_KEY) || 'white');
+    };
+
+    window.srSetTheme = function (theme) {
+        applyTheme(theme, true);
+    };
+
+    window.srToggleTheme = function () {
+        var next = window.srGetTheme() === 'charcoal' ? 'white' : 'charcoal';
+        applyTheme(next, true);
+    };
+
+    applyTheme(window.srGetTheme(), false);
 
     function applyZoom(z, announce) {
         z = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(z * 100) / 100));
@@ -115,6 +158,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     document.addEventListener('DOMContentLoaded', function () {
         updateZoomLabel(getSavedZoom());
+        syncThemeButtons(window.srGetTheme());
     });
 
     document.addEventListener('keydown', function (e) {

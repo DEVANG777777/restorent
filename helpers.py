@@ -1,6 +1,7 @@
 import calendar
 import hmac
 import secrets
+import socket
 from datetime import datetime
 from functools import wraps
 from flask import flash, jsonify, redirect, request, session, url_for
@@ -201,3 +202,56 @@ def log_activity(action, description=''):
     except Exception:
         # Silent — never break the app due to logging failure
         pass
+
+
+def order_payable_total(order):
+    """Return exact payable total for an order, preserving 0.00 totals (e.g. 100% discount)."""
+    if not order:
+        return 0.0
+    if order['status'] in ('bill_pending', 'paid'):
+        return round(max(0.0, float(order['total'])), 2)
+    keys = order.keys()
+    subtotal = float(order['subtotal']) if 'subtotal' in keys else 0.0
+    discount = float(order['discount']) if 'discount' in keys else 0.0
+    tax = float(order['tax']) if 'tax' in keys else 0.0
+    return round(max(0.0, subtotal - discount + tax), 2)
+
+
+def sync_table_status(table_id):
+    """Recompute restaurant_tables.status from remaining active orders on that table."""
+    db = get_db()
+    active = db.execute(
+        """
+        SELECT status FROM orders
+        WHERE table_id = ? AND status IN ("pending", "preparing", "served", "bill_pending")
+        ORDER BY id DESC
+        """,
+        (table_id,),
+    ).fetchall()
+    if not active:
+        new_status = 'free'
+    elif any(r['status'] == 'bill_pending' for r in active):
+        new_status = 'bill_pending'
+    else:
+        new_status = 'occupied'
+    db.execute('UPDATE restaurant_tables SET status = ? WHERE id = ?', (new_status, table_id))
+    return new_status
+
+
+def get_lan_ip():
+    """Return local LAN IPv4 address for mobile QR scanning, or None if unavailable."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(('8.8.8.8', 80))
+            ip = s.getsockname()[0]
+            if ip and not ip.startswith('127.'):
+                return ip
+    except Exception:
+        pass
+    try:
+        ip = socket.gethostbyname(socket.gethostname())
+        if ip and not ip.startswith('127.'):
+            return ip
+    except Exception:
+        pass
+    return None

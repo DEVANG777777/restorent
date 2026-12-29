@@ -5,7 +5,28 @@
 
 <section class="card">
     <p>Customer table પરથી menu જોવા માટે આ QR code scan કરી શકે છે.</p>
-    <p><strong>Note:</strong> Phone માટે આ page PC IP address થી open કરો, જેમ કે <code>http://&lt;PC-IP&gt;:5000/admin/qr_menu</code>.</p>
+    <p><strong>Active QR Base URL:</strong> <code>{{ host_url }}</code></p>
+    {% if is_localhost %}
+        <p style="margin-top: 8px;">
+            <strong>Note (LAN Setup):</strong>
+            {% if lan_ip %}
+                Localhost (<code>127.0.0.1</code>) ની જગ્યાએ તમારું PC IP <code>{{ host_url }}</code> automatically QR માં મુકાયું છે.
+                Customer phone પર Wi-Fi થી menu ખુલે તે માટે PC પર <code>lan_server.bat</code> (<code>FLASK_HOST=0.0.0.0</code>) થી server ચાલુ રાખો.
+            {% else %}
+                તમે હાલ <code>127.0.0.1</code> પર છો અને LAN IP detect નથી થયું; નીચે Custom URL / IP:Port દાખલ કરો અથવા <code>lan_server.bat</code> વડે PC IP થી open કરો.
+            {% endif %}
+        </p>
+    {% endif %}
+    <form method="get" style="display:flex; gap:8px; flex-wrap:wrap; align-items:end; margin-top: 12px;">
+        <div>
+            <label for="host">Custom Base URL / PC-IP:Port (Optional)</label>
+            <input id="host" type="text" name="host" value="{{ host_override }}" placeholder="{{ lan_ip ~ ':5000' if lan_ip else '192.168.1.50:5000' }}">
+        </div>
+        <button class="btn btn-sm" type="submit">Update QR URL</button>
+        {% if host_override %}
+            <a class="btn btn-sm btn-light" href="{{ url_for('admin.qr_menu') }}">Auto Detect</a>
+        {% endif %}
+    </form>
 </section>
 
 {% if not tables %}
@@ -18,6 +39,7 @@
             <div class="card qr-card">
                 <h2>{{ table.table_number }}</h2>
                 <img src="{{ table.qr_img_url }}" alt="QR menu for table {{ table.table_number }}">
+                <p style="font-size: 11px; word-break: break-all; margin: 6px 0;"><code>{{ table.menu_url }}</code></p>
                 <a class="btn btn-light" href="{{ table.menu_url }}" target="_blank">Open Menu</a>
             </div>
         {% endfor %}

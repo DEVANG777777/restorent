@@ -1,7 +1,8 @@
 import io
 import math
+import os
 from datetime import date, datetime
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse, urlunparse
 import qrcode
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, send_file, session, url_for
 from werkzeug.security import generate_password_hash
@@ -11,6 +12,7 @@ from helpers import (
     current_user,
     first_day_of_month,
     format_dt,
+    get_lan_ip,
     last_day_of_month,
     login_required,
     role_required,
@@ -191,12 +193,13 @@ def menu():
                 category_id = int(request.form.get('category_id', 0) or 0)
                 item_name = request.form.get('item_name', '').strip()
                 price = float(request.form.get('price', 0) or 0)
+                is_veg = 1 if request.form.get('is_veg', '1') == '1' else 0
                 if category_id <= 0 or not item_name or price <= 0:
                     flash('Please enter valid item details.', 'error')
                 else:
                     db.execute(
-                        'INSERT INTO menu_items (category_id, item_name, price) VALUES (?, ?, ?)',
-                        (category_id, item_name, price),
+                        'INSERT INTO menu_items (category_id, item_name, price, is_veg) VALUES (?, ?, ?, ?)',
+                        (category_id, item_name, price, is_veg),
                     )
                     db.commit()
                     flash('Menu item added.', 'success')
@@ -207,6 +210,13 @@ def menu():
                 db.execute('UPDATE menu_items SET is_available = ? WHERE id = ?', (is_available, item_id))
                 db.commit()
                 flash('Item availability updated.', 'success')
+
+            elif action == 'item_veg':
+                item_id = int(request.form.get('item_id', 0) or 0)
+                is_veg = 1 if str(request.form.get('is_veg', '1')) == '1' else 0
+                db.execute('UPDATE menu_items SET is_veg = ? WHERE id = ?', (is_veg, item_id))
+                db.commit()
+                flash('Item dietary type updated.', 'success')
         except Exception:
             db.rollback()
             flash('Unable to save menu details.', 'error')
@@ -497,30 +507,61 @@ def salary():
     return render_template('admin/salary.html', page_title='Salary Management', month=month, staff_cards=staff_cards)
 
 
+def _qr_base_url():
+    """Resolve a phone-reachable base URL (preferring explicit override or LAN IP over localhost)."""
+    explicit = (request.args.get('host') or os.environ.get('APP_PUBLIC_URL') or '').strip().rstrip('/')
+    if explicit:
+        if '://' not in explicit:
+            explicit = f'{request.scheme}://{explicit}'
+        return explicit
+
+    raw_base = request.host_url.rstrip('/')
+    parsed = urlparse(raw_base)
+    hostname = (parsed.hostname or '').lower()
+    if hostname in ('127.0.0.1', 'localhost', '::1', '0.0.0.0'):
+        lan_ip = get_lan_ip()
+        if lan_ip:
+            netloc = f'{lan_ip}:{parsed.port}' if parsed.port else lan_ip
+            return urlunparse((parsed.scheme, netloc, '', '', '', '')).rstrip('/')
+    return raw_base
+
+
 @admin_bp.route('/qr_menu')
 @login_required
 @role_required('master_admin', 'manager', 'waiter')
 def qr_menu():
     tables_rows = get_db().execute('SELECT * FROM restaurant_tables ORDER BY table_number').fetchall()
-    base_url = request.host_url.rstrip('/')
+    base_url = _qr_base_url()
+    lan_ip = get_lan_ip()
+    raw_host = (urlparse(request.host_url).hostname or '').lower()
+    is_localhost = raw_host in ('127.0.0.1', 'localhost', '::1')
+    host_override = request.args.get('host', '').strip() or None
     qr_cards = []
     for t in tables_rows:
         menu_url = base_url + url_for('public.menu', table_id=t['id'])
-        qr_img_url = url_for('admin.qr_code', table_id=t['id'])
+        qr_img_url = url_for('admin.qr_code', table_id=t['id'], host=host_override)
         qr_cards.append({
             'id': t['id'],
             'table_number': t['table_number'],
             'menu_url': menu_url,
             'qr_img_url': qr_img_url,
         })
-    return render_template('admin/qr_menu.html', page_title='QR Menu', tables=qr_cards, host_url=base_url)
+    return render_template(
+        'admin/qr_menu.html',
+        page_title='QR Menu',
+        tables=qr_cards,
+        host_url=base_url,
+        lan_ip=lan_ip,
+        is_localhost=is_localhost,
+        host_override=host_override or '',
+    )
 
 
 @admin_bp.route('/qr_code/<int:table_id>.png')
 @login_required
 @role_required('master_admin', 'manager', 'waiter')
 def qr_code(table_id):
-    base_url = request.host_url.rstrip('/')
+    base_url = _qr_base_url()
     menu_url = base_url + url_for('public.menu', table_id=table_id)
     qr = qrcode.QRCode(version=1, box_size=6, border=2)
     qr.add_data(menu_url)
