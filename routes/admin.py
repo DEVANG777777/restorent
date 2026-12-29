@@ -538,7 +538,7 @@ def qr_menu():
     host_override = request.args.get('host', '').strip() or None
     qr_cards = []
     for t in tables_rows:
-        menu_url = base_url + url_for('public.menu', table_id=t['id'])
+        menu_url = f"{base_url}/public/menu?table_id={t['id']}"
         qr_img_url = url_for('admin.qr_code', table_id=t['id'], host=host_override)
         qr_cards.append({
             'id': t['id'],
@@ -562,7 +562,7 @@ def qr_menu():
 @role_required('master_admin', 'manager', 'waiter')
 def qr_code(table_id):
     base_url = _qr_base_url()
-    menu_url = base_url + url_for('public.menu', table_id=table_id)
+    menu_url = f"{base_url}/public/menu?table_id={table_id}"
     qr = qrcode.QRCode(version=1, box_size=6, border=2)
     qr.add_data(menu_url)
     qr.make(fit=True)
@@ -628,17 +628,17 @@ def activity_log():
     ]
 
     action_icons = {
-        'LOGIN': {'icon': '🔑', 'class': 'badge-success'},
-        'LOGIN_FAILED': {'icon': '🚫', 'class': 'badge-danger'},
-        'LOGOUT': {'icon': '🚪', 'class': 'badge-muted'},
-        'ORDER_PLACED': {'icon': '🛒', 'class': 'badge-info'},
-        'PAYMENT': {'icon': '💰', 'class': 'badge-success'},
-        'KITCHEN_STATUS': {'icon': '🍳', 'class': 'badge-warning'},
+        'LOGIN': {'icon': 'key', 'class': 'badge-success'},
+        'LOGIN_FAILED': {'icon': 'block', 'class': 'badge-danger'},
+        'LOGOUT': {'icon': 'logout', 'class': 'badge-muted'},
+        'ORDER_PLACED': {'icon': 'shopping_cart', 'class': 'badge-info'},
+        'PAYMENT': {'icon': 'payments', 'class': 'badge-success'},
+        'KITCHEN_STATUS': {'icon': 'soup_kitchen', 'class': 'badge-warning'},
     }
 
     logs = []
     for r in rows:
-        ai = action_icons.get(r['action'], {'icon': '📝', 'class': 'badge-muted'})
+        ai = action_icons.get(r['action'], {'icon': 'edit_note', 'class': 'badge-muted'})
         logs.append({
             'formatted_time': format_dt(r['created_at'], '%d/%m/%Y %H:%M:%S'),
             'action': r['action'],

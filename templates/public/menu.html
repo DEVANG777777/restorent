@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=3.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=3.2">
     <style>
         .qr-order-form .tap-menu-list { max-height: 60vh; overflow-y: auto; }
     </style>
@@ -25,20 +25,24 @@
                 <p>Digital Menu</p>
             {% endif %}
             <div class="theme-switcher" role="group" aria-label="Theme Switcher">
-                <button type="button" class="theme-btn" data-theme-choice="white" onclick="srSetTheme('white')" title="White + Tomato (Light Theme)">☀️ White</button>
-                <button type="button" class="theme-btn" data-theme-choice="charcoal" onclick="srSetTheme('charcoal')" title="Charcoal + Red (Dark Theme)">🌙 Charcoal</button>
+                <button type="button" class="theme-btn" data-theme-choice="white" onclick="srSetTheme('white')" title="Warm Cream + Tomato (Light Theme)">
+                    <span class="material-symbols-rounded g-icon-sm">light_mode</span> Cream
+                </button>
+                <button type="button" class="theme-btn" data-theme-choice="charcoal" onclick="srSetTheme('charcoal')" title="Charcoal + Red (Dark Theme)">
+                    <span class="material-symbols-rounded g-icon-sm">dark_mode</span> Charcoal
+                </button>
             </div>
         </header>
 
         {% if order_success %}
             <div class="success-box">
-                ✅ Your order has been sent to the kitchen!<br>
+                <span class="material-symbols-rounded g-icon-lg" style="margin-right:4px;">check_circle</span> Your order has been sent to the kitchen!<br>
                 <small>Our waiter will confirm shortly.</small>
             </div>
         {% endif %}
 
         {% if order_error %}
-            <div class="error-box">⚠️ {{ order_error }}</div>
+            <div class="error-box"><span class="material-symbols-rounded g-icon-sm" style="margin-right:4px;">warning</span> {{ order_error }}</div>
         {% endif %}
 
         <section class="card qr-order-form">
@@ -52,11 +56,14 @@
                     <input type="hidden" name="action" value="self_order">
 
                     <!-- Filter bar -->
-                    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
-                        <input type="text" id="qrSearch" placeholder="🔍 Search..." oninput="qrFilter()" style="flex:1;min-width:120px;">
+                    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
+                        <div class="search-input-wrap" style="min-width:120px;">
+                            <span class="material-symbols-rounded g-icon-sm search-icon">search</span>
+                            <input type="text" id="qrSearch" placeholder="Search..." oninput="qrFilter()">
+                        </div>
                         <button type="button" onclick="qrVeg('all')"    class="veg-filter-btn active" data-f="all">All</button>
-                        <button type="button" onclick="qrVeg('veg')"    class="veg-filter-btn"        data-f="veg">🟢 Veg</button>
-                        <button type="button" onclick="qrVeg('nonveg')" class="veg-filter-btn"        data-f="nonveg">🔴 Non-Veg</button>
+                        <button type="button" onclick="qrVeg('veg')"    class="veg-filter-btn"        data-f="veg"><span class="veg-dot veg" style="margin-right:4px;"></span> Veg</button>
+                        <button type="button" onclick="qrVeg('nonveg')" class="veg-filter-btn"        data-f="nonveg"><span class="veg-dot nonveg" style="margin-right:4px;"></span> Non-Veg</button>
                     </div>
 
                     <div class="tap-menu-list" id="qrMenuList">
@@ -78,7 +85,7 @@
                                     {{ item.item_name }}
                                     <!-- Feature 11: Best Seller Badge -->
                                     {% if item.id in top_items %}
-                                        <span class="bestseller-badge">🔥 Best Seller</span>
+                                        <span class="bestseller-badge"><span class="material-symbols-rounded g-icon-xs">local_fire_department</span> Best Seller</span>
                                     {% endif %}
                                 </strong>
                                 <span>{{ money(item.price) }}</span>
@@ -106,7 +113,7 @@
                     <textarea id="qr_notes" name="notes" placeholder="Less spicy, no onion..."></textarea>
 
                     <button class="btn" type="submit" style="margin-top:14px;width:100%;font-size:16px;">
-                        🛒 Place Order
+                        <span class="material-symbols-rounded g-icon-sm">shopping_cart</span> Place Order
                     </button>
                 </form>
 
@@ -124,7 +131,7 @@
                                 <span class="veg-dot {{ 'veg' if item.is_veg else 'nonveg' }}"></span>
                                 <strong>{{ item.item_name }}</strong>
                                 {% if item.id in top_items %}
-                                    <span class="bestseller-badge">🔥 Best Seller</span>
+                                    <span class="bestseller-badge"><span class="material-symbols-rounded g-icon-xs">local_fire_department</span> Best Seller</span>
                                 {% endif %}
                             </div>
                             <span>{{ money(item.price) }}</span>
@@ -180,6 +187,6 @@ function applyQrFilters(q, vf) {
     });
 }
 </script>
-<script src="{{ url_for('static', filename='js/app.js') }}?v=3.0"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}?v=3.2"></script>
 </body>
 </html>

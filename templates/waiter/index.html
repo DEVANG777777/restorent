@@ -18,7 +18,7 @@
                     {{ money(table.table_total) }}
                 </span>
                 {% if table.order_ts %}
-                    <small class="table-timer" id="timer_{{ table.id }}">⏱ --:--</small>
+                    <small class="table-timer" id="timer_{{ table.id }}" style="display:inline-flex;align-items:center;gap:4px;"><span class="material-symbols-rounded g-icon-xs">timer</span> --:--</small>
                 {% endif %}
             </a>
         {% endfor %}
@@ -39,7 +39,7 @@ function updateTimers() {
         var secs    = elapsed % 60;
         var id      = tile.querySelector('.table-timer');
         if (id) {
-            id.textContent = '⏱ ' + String(mins).padStart(2,'0') + ':' + String(secs).padStart(2,'0');
+            id.innerHTML = '<span class="material-symbols-rounded g-icon-xs">timer</span> ' + String(mins).padStart(2,'0') + ':' + String(secs).padStart(2,'0');
             if (mins >= 45) {
                 tile.classList.add('timer-warn');
             }

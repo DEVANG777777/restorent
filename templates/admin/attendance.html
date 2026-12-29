@@ -42,13 +42,14 @@
                                     <!-- Feature 13: Quick attendance buttons for today -->
                                     {% if date == today %}
                                     <div class="quick-att-btns" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;">
-                                        {% for s, lbl in [('present', '✅ Present'), ('absent', '❌ Absent'), ('half_day', '½ Half'), ('leave', '🏖 Leave')] %}
+                                        {% for s, lbl, ic in [('present', 'Present', 'check_circle'), ('absent', 'Absent', 'cancel'), ('half_day', 'Half', 'schedule'), ('leave', 'Leave', 'beach_access')] %}
                                         <button type="button"
                                             class="quick-att-btn{{ ' att-active' if selected == s else '' }}"
                                             data-status="{{ s }}"
                                             data-staff="{{ row.id }}"
-                                            onclick="quickMark(this)">
-                                            {{ lbl }}
+                                            onclick="quickMark(this)"
+                                            style="display:inline-flex;align-items:center;gap:4px;">
+                                            <span class="material-symbols-rounded g-icon-xs">{{ ic }}</span> {{ lbl }}
                                         </button>
                                         {% endfor %}
                                     </div>

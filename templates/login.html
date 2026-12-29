@@ -10,53 +10,77 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=3.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=3.2">
 </head>
 <body class="login-page">
-    <form class="login-card" method="post">
-        {{ csrf_field()|safe }}
+    <div class="login-card" style="max-width: 520px;">
         <div class="login-theme-row">
             <div class="theme-switcher" role="group" aria-label="Theme Switcher">
-                <button type="button" class="theme-btn" data-theme-choice="white" onclick="srSetTheme('white')" title="White + Tomato (Light Theme)">☀️ White</button>
-                <button type="button" class="theme-btn" data-theme-choice="charcoal" onclick="srSetTheme('charcoal')" title="Charcoal + Red (Dark Theme)">🌙 Charcoal</button>
+                <button type="button" class="theme-btn" data-theme-choice="white" onclick="srSetTheme('white')" title="Warm Cream + Tomato (Light Theme)">
+                    <span class="material-symbols-rounded g-icon-sm">light_mode</span> Cream
+                </button>
+                <button type="button" class="theme-btn" data-theme-choice="charcoal" onclick="srSetTheme('charcoal')" title="Charcoal + Red (Dark Theme)">
+                    <span class="material-symbols-rounded g-icon-sm">dark_mode</span> Charcoal
+                </button>
             </div>
         </div>
+
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-            <span class="brand-emblem" style="width:48px;height:48px;font-size:24px;">🍽️</span>
+            <span class="brand-emblem" style="width:48px;height:48px;"><span class="material-symbols-rounded g-icon-xl">restaurant</span></span>
             <div>
                 <h1 style="margin:0;font-size:26px;">Smart<span class="brand-accent">Restaurant</span></h1>
                 <span style="font-size:12px;font-weight:700;color:var(--muted);letter-spacing:0.04em;text-transform:uppercase;">Digital POS &amp; Management</span>
             </div>
         </div>
 
-        <p style="margin:12px 0 24px;">Welcome back! Please login to access your panel.</p>
+        <p style="margin:10px 0 18px;">Click any account below to login directly (no password required).</p>
 
         {% if error %}
             <div class="alert alert-error">{{ error }}</div>
         {% endif %}
 
-        <div style="margin-bottom:16px;">
-            <label for="email">Email Address</label>
-            <input id="email" type="email" name="email" value="{{ email }}" placeholder="admin@restaurant.test" required autocomplete="email">
-        </div>
+        {% if quick_users %}
+            {% set role_icons = {
+                'master_admin': 'admin_panel_settings',
+                'manager': 'manage_accounts',
+                'waiter': 'smartphone',
+                'chef': 'soup_kitchen',
+                'cashier': 'point_of_sale'
+            } %}
+            <form method="post" class="quick-login-grid">
+                {{ csrf_field()|safe }}
+                {% for u in quick_users %}
+                    <button type="submit" name="quick_user_id" value="{{ u.id }}" class="quick-login-btn">
+                        <span class="ql-icon material-symbols-rounded g-icon-lg">{{ role_icons.get(u.role, 'person') }}</span>
+                        <span class="ql-meta">
+                            <strong>{{ u.name }}</strong>
+                            <small>{{ role_label(u.role) }}</small>
+                        </span>
+                        <span class="ql-arrow material-symbols-rounded g-icon-sm">arrow_forward</span>
+                    </button>
+                {% endfor %}
+            </form>
+        {% endif %}
 
-        <div style="margin-bottom:20px;">
-            <label for="password">Password</label>
-            <input id="password" type="password" name="password" placeholder="••••••••" required autocomplete="current-password">
-        </div>
+        <div class="login-divider"><span>OR LOGIN WITH EMAIL</span></div>
 
-        <button class="btn" type="submit" style="width: 100%;font-size:15px;min-height:48px;">
-            Sign In to Dashboard &rarr;
-        </button>
-
-        <div class="demo-box">
-            <span class="demo-box-title">Demo Accounts (Password: password)</span>
-            <div class="demo-box-body">
-                <code>admin@restaurant.test</code> &bull; <code>manager@restaurant.test</code><br>
-                <code>waiter@restaurant.test</code> &bull; <code>kitchen@restaurant.test</code> &bull; <code>cashier@restaurant.test</code>
+        <form method="post">
+            {{ csrf_field()|safe }}
+            <div style="margin-bottom:14px;">
+                <label for="email">Email Address</label>
+                <input id="email" type="email" name="email" value="{{ email }}" placeholder="admin@restaurant.test" required autocomplete="email">
             </div>
-        </div>
-    </form>
-    <script src="{{ url_for('static', filename='js/app.js') }}?v=3.0"></script>
+
+            <div style="margin-bottom:16px;">
+                <label for="password">Password <span style="font-weight:500;color:var(--muted);">(Optional)</span></label>
+                <input id="password" type="password" name="password" placeholder="Leave empty to login without password" autocomplete="current-password">
+            </div>
+
+            <button class="btn" type="submit" style="width: 100%;font-size:15px;min-height:46px;">
+                Sign In to Dashboard &rarr;
+            </button>
+        </form>
+    </div>
+    <script src="{{ url_for('static', filename='js/app.js') }}?v=3.2"></script>
 </body>
 </html>

@@ -9,13 +9,15 @@
         <form method="post">
             <input type="hidden" name="table_id" value="{{ table_id }}">
 
-            <!-- Feature 1 & 2: Search + Veg Filter -->
             <div class="menu-filter-bar">
-                <input type="text" id="menuSearch" placeholder="🔍 Search items..." autocomplete="off" oninput="filterMenu()" style="max-width:100%;">
+                <div class="search-input-wrap">
+                    <span class="material-symbols-rounded g-icon-sm search-icon">search</span>
+                    <input type="text" id="menuSearch" placeholder="Search items..." autocomplete="off" oninput="filterMenu()" style="max-width:100%;">
+                </div>
                 <div class="veg-filter-btns">
                     <button type="button" class="veg-filter-btn active" data-filter="all"    onclick="setVegFilter('all')">All</button>
-                    <button type="button" class="veg-filter-btn"        data-filter="veg"    onclick="setVegFilter('veg')">🟢 Veg</button>
-                    <button type="button" class="veg-filter-btn"        data-filter="nonveg" onclick="setVegFilter('nonveg')">🔴 Non-Veg</button>
+                    <button type="button" class="veg-filter-btn"        data-filter="veg"    onclick="setVegFilter('veg')"><span class="veg-dot veg" style="margin-right:4px;"></span> Veg</button>
+                    <button type="button" class="veg-filter-btn"        data-filter="nonveg" onclick="setVegFilter('nonveg')"><span class="veg-dot nonveg" style="margin-right:4px;"></span> Non-Veg</button>
                 </div>
             </div>
 

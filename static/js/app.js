@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', function () {
             try { window.AndroidTheme.setTheme(clean); } catch (e) {}
         }
         if (announce) {
-            showToast(clean === 'charcoal' ? '🌙 Charcoal + Red' : '☀️ White + Tomato');
+            showToast(clean === 'charcoal' ? 'Charcoal + Red' : 'Cream + Tomato');
         }
     }
 

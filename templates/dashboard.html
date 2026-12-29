@@ -14,7 +14,7 @@
         <strong id="liveActiveOrders">{{ stats.active_orders }}</strong>
     </div>
     <div class="card stat live-sales-card">
-        <span>Today Sales 💰</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;"><span class="material-symbols-rounded g-icon-sm">payments</span> Today Sales</span>
         <strong id="liveTodaySales">{{ money(stats.today_sales) }}</strong>
         <small id="livePaidOrders" style="color:var(--muted);font-size:12px;">{{ stats.paid_orders }} orders paid</small>
     </div>
@@ -27,7 +27,7 @@
 <!-- Feature 14: 7-Day Revenue Bar Chart -->
 {% if can_access(['master_admin', 'manager']) %}
 <section class="card" style="margin-top:18px;">
-    <h2 style="margin-bottom:14px;">📈 Last 7 Days Revenue</h2>
+    <h2 style="margin-bottom:14px;display:flex;align-items:center;gap:8px;"><span class="material-symbols-rounded g-icon-lg" style="color:var(--primary);">trending_up</span> Last 7 Days Revenue</h2>
     <div style="overflow-x:auto;">
     <svg width="{{ total_w }}" height="{{ chart_h + 52 }}" viewBox="0 -16 {{ total_w }} {{ chart_h + 52 }}" xmlns="http://www.w3.org/2000/svg">
         <defs>

@@ -5,7 +5,7 @@
 
 <!-- Feature 4: Auto-refresh countdown bar -->
 <div class="kitchen-refresh-bar">
-    🔄 Auto-refreshing in <strong id="kitchenCountdown">30</strong>s
+    <span class="material-symbols-rounded g-icon-sm">sync</span> Auto-refreshing in <strong id="kitchenCountdown">30</strong>s
 </div>
 
 {% if not orders %}
@@ -36,7 +36,7 @@
                                 <th>Item</th>
                                 <th>Qty</th>
                                 <th>Status</th>
-                                <th>✔</th>
+                                <th><span class="material-symbols-rounded g-icon-sm">check</span></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -56,10 +56,10 @@
                                                     type="button"
                                                     onclick="tickItem({{ item.id }}, this)"
                                                     title="Mark Ready">
-                                                {{ '✅' if item.status == 'preparing' else '🔲' }}
+                                                <span class="material-symbols-rounded g-icon-lg">{{ 'check_box' if item.status == 'preparing' else 'check_box_outline_blank' }}</span>
                                             </button>
                                         {% else %}
-                                            <span>✅</span>
+                                            <span class="material-symbols-rounded g-icon-lg" style="color:var(--success);">task_alt</span>
                                         {% endif %}
                                     </td>
                                 </tr>
@@ -104,9 +104,9 @@ function tickItem(itemId, btn) {
         .then(function(data) {
             if (!data.ok) return;
             if (nextStatus === 'served') {
-                btn.outerHTML = '<span>✅</span>';
+                btn.outerHTML = '<span class="material-symbols-rounded g-icon-lg" style="color:var(--success);">task_alt</span>';
             } else {
-                btn.textContent = '✅';
+                btn.innerHTML = '<span class="material-symbols-rounded g-icon-lg">check_box</span>';
                 btn.classList.add('preparing');
             }
             var badge = document.getElementById('item_badge_' + itemId);
@@ -138,13 +138,13 @@ function updateOrderAges() {
         card.classList.remove('age-green', 'age-yellow', 'age-red');
         if (mins >= 20) {
             card.classList.add('age-red');
-            ageEl.textContent = '🔴 ' + mins + ' min';
+            ageEl.innerHTML = '<span class="material-symbols-rounded g-icon-xs age-icon">schedule</span> ' + mins + ' min';
         } else if (mins >= 10) {
             card.classList.add('age-yellow');
-            ageEl.textContent = '⚠️ ' + mins + ' min';
+            ageEl.innerHTML = '<span class="material-symbols-rounded g-icon-xs age-icon">schedule</span> ' + mins + ' min';
         } else {
             card.classList.add('age-green');
-            ageEl.textContent = '🟢 ' + mins + ' min';
+            ageEl.innerHTML = '<span class="material-symbols-rounded g-icon-xs age-icon">schedule</span> ' + mins + ' min';
         }
     });
 }

@@ -84,12 +84,12 @@
                         <button class="btn" type="submit">Complete Payment</button>
                         <a class="btn btn-light" href="{{ url_for('cashier.split_bill', order_id=order.id) }}">Split Bill</a>
                         <!-- Feature 7: Thermal Print -->
-                        <a class="btn btn-light" href="{{ url_for('cashier.print_bill', order_id=order.id) }}" target="_blank">🖨️ Print Bill</a>
+                        <a class="btn btn-light" href="{{ url_for('cashier.print_bill', order_id=order.id) }}" target="_blank"><span class="material-symbols-rounded g-icon-sm">print</span> Print Bill</a>
                     </form>
                 {% else %}
                     <div class="actions" style="margin-top:10px;">
                         <a class="btn btn-light" href="{{ url_for('cashier.split_bill', order_id=order.id) }}">Split Bill</a>
-                        <a class="btn btn-light" href="{{ url_for('cashier.print_bill', order_id=order.id) }}" target="_blank">🖨️ Print Bill</a>
+                        <a class="btn btn-light" href="{{ url_for('cashier.print_bill', order_id=order.id) }}" target="_blank"><span class="material-symbols-rounded g-icon-sm">print</span> Print Bill</a>
                     </div>
                 {% endif %}
             </div>
@@ -114,10 +114,10 @@ function calcChange(orderId, total) {
     var el       = document.getElementById('change_result_' + orderId);
     if (received <= 0) { el.textContent = ''; return; }
     if (change < 0) {
-        el.textContent  = '⚠️ Short by ₹' + Math.abs(change).toFixed(2);
+        el.innerHTML    = '<span class="material-symbols-rounded g-icon-sm" style="margin-right:4px;">warning</span>Short by ₹' + Math.abs(change).toFixed(2);
         el.style.color  = 'var(--danger-ink)';
     } else {
-        el.textContent  = '✅ Change: ₹' + change.toFixed(2);
+        el.innerHTML    = '<span class="material-symbols-rounded g-icon-sm" style="margin-right:4px;">check_circle</span>Change: ₹' + change.toFixed(2);
         el.style.color  = 'var(--success-ink)';
     }
 }

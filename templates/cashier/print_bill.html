@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <title>Bill #{{ order.order_number }}</title>
     <style>
+        @font-face { font-family: 'Material Symbols Rounded'; font-style: normal; font-weight: 100 700; src: url('{{ url_for("static", filename="fonts/MaterialSymbolsRounded.woff2") }}') format('woff2'); }
+        .material-symbols-rounded { font-family: 'Material Symbols Rounded'; font-weight: normal; font-style: normal; font-size: 14px; line-height: 1; display: inline-flex; vertical-align: middle; font-variation-settings: 'FILL' 1, 'wght' 500; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Courier New', Courier, monospace;
@@ -32,7 +34,7 @@
 </head>
 <body>
     <div class="center bold" style="font-size:15px;">Smart Restaurant</div>
-    <div class="center">📍 Rajkot, Gujarat</div>
+    <div class="center"><span class="material-symbols-rounded" style="font-size:13px;">location_on</span> Rajkot, Gujarat</div>
     <div class="divider"></div>
 
     <div>Bill No : <strong>{{ order.order_number }}</strong></div>
@@ -105,12 +107,12 @@
 
     <div class="footer-msg">
         Thank you for visiting!<br>
-        Please visit again 😊<br>
+        Please visit again!<br>
         <strong>Smart Restaurant</strong>
     </div>
 
     <div style="display:flex;gap:8px;justify-content:center;margin:12px auto;" class="print-btn">
-        <button style="padding:8px 20px;background:#d62828;color:#fff;border:0;border-radius:6px;cursor:pointer;font-size:14px;" onclick="window.print()">🖨️ Print Bill</button>
+        <button style="padding:8px 20px;background:#d62828;color:#fff;border:0;border-radius:6px;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:6px;" onclick="window.print()"><span class="material-symbols-rounded" style="font-size:16px;">print</span> Print Bill</button>
         <a style="padding:8px 16px;background:#f3f4f6;border:1px solid #d1d5db;color:#111827;border-radius:6px;text-decoration:none;font-size:14px;display:inline-flex;align-items:center;" href="{{ url_for('cashier.index') }}">Back</a>
     </div>
     <script>window.onload = function() { window.print(); };</script>

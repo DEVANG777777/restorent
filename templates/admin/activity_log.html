@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<h1 class="page-title">📋 Activity Log</h1>
+<h1 class="page-title" style="display:flex;align-items:center;gap:10px;"><span class="material-symbols-rounded g-icon-xl" style="color:var(--primary);">list_alt</span> Activity Log</h1>
 
 <!-- Filter Bar -->
 <section class="card" style="margin-bottom:18px;">
@@ -26,7 +26,7 @@
             <input type="date" name="date" value="{{ filter_date }}">
         </div>
         <div style="align-self:end;display:flex;gap:8px;">
-            <button class="btn" type="submit">🔍 Filter</button>
+            <button class="btn" type="submit"><span class="material-symbols-rounded g-icon-sm">filter_list</span> Filter</button>
             <a class="btn btn-light" href="{{ url_for('admin.activity_log') }}">Clear</a>
         </div>
     </form>
@@ -68,7 +68,7 @@
                     </td>
                     <td>
                         <span class="badge {{ log.badge_cls }}" style="font-size:11px;white-space:nowrap;">
-                            {{ log.icon }} {{ log.action }}
+                            <span class="material-symbols-rounded g-icon-xs">{{ log.icon }}</span> {{ log.action }}
                         </span>
                     </td>
                     <td>

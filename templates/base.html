@@ -11,13 +11,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=3.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=3.2">
 </head>
 <body>
     <header class="app-header">
         <div class="header-brand-wrap">
             <a class="brand" href="{{ url_for('main.dashboard') }}">
-                <span class="brand-emblem">🍽️</span>
+                <span class="brand-emblem"><span class="material-symbols-rounded g-icon-lg">restaurant</span></span>
                 <span class="brand-text">Smart<span class="brand-accent">Restaurant</span></span>
             </a>
             <span class="role-pill">
@@ -28,14 +28,18 @@
 
         <div class="user-bar">
             <div class="theme-switcher" role="group" aria-label="Theme Switcher">
-                <button type="button" class="theme-btn" data-theme-choice="white" onclick="srSetTheme('white')" title="White + Tomato (Light Theme)">☀️ White</button>
-                <button type="button" class="theme-btn" data-theme-choice="charcoal" onclick="srSetTheme('charcoal')" title="Charcoal + Red (Dark Theme)">🌙 Charcoal</button>
+                <button type="button" class="theme-btn" data-theme-choice="white" onclick="srSetTheme('white')" title="Warm Cream + Tomato (Light Theme)">
+                    <span class="material-symbols-rounded g-icon-sm">light_mode</span> Cream
+                </button>
+                <button type="button" class="theme-btn" data-theme-choice="charcoal" onclick="srSetTheme('charcoal')" title="Charcoal + Red (Dark Theme)">
+                    <span class="material-symbols-rounded g-icon-sm">dark_mode</span> Charcoal
+                </button>
             </div>
             <div class="zoom-controls" title="Zoom (Ctrl + / Ctrl -) &amp; Fullscreen (F11)">
-                <button type="button" class="zoom-btn" onclick="srZoomOut()" title="Zoom Out (Ctrl -)">&minus;</button>
+                <button type="button" class="zoom-btn" onclick="srZoomOut()" title="Zoom Out (Ctrl -)"><span class="material-symbols-rounded g-icon-sm">remove</span></button>
                 <button type="button" class="zoom-btn zoom-pct" id="zoomResetBtn" onclick="srZoomReset()" title="Reset 60% (Ctrl 0)">60%</button>
-                <button type="button" class="zoom-btn" onclick="srZoomIn()" title="Zoom In (Ctrl +)">+</button>
-                <button type="button" class="zoom-btn" id="fullscreenBtn" onclick="srToggleFullscreen()" title="Fullscreen (F11)">&#x26F6;</button>
+                <button type="button" class="zoom-btn" onclick="srZoomIn()" title="Zoom In (Ctrl +)"><span class="material-symbols-rounded g-icon-sm">add</span></button>
+                <button type="button" class="zoom-btn" id="fullscreenBtn" onclick="srToggleFullscreen()" title="Fullscreen (F11)"><span class="material-symbols-rounded g-icon-sm">fullscreen</span></button>
             </div>
             <div class="user-profile">
                 <div class="user-avatar">{{ user.name[:1]|upper }}</div>
@@ -45,11 +49,7 @@
                 </div>
             </div>
             <a class="btn-logout" href="{{ url_for('auth.logout') }}" title="Logout">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                    <polyline points="16 17 21 12 16 7"></polyline>
-                    <line x1="21" y1="12" x2="9" y2="12"></line>
-                </svg>
+                <span class="material-symbols-rounded g-icon-sm">logout</span>
                 <span>Logout</span>
             </a>
         </div>
@@ -66,7 +66,7 @@
                         or (item.endpoint == 'cashier.index' and current_endpoint in ['cashier.index', 'cashier.split_bill', 'cashier.print_bill'])
                     ) %}
                     <a href="{{ url_for(item.endpoint) }}" class="{{ 'active' if is_active else '' }}">
-                        <span class="nav-icon">{{ item.icon }}</span>
+                        <span class="nav-icon material-symbols-rounded g-icon-sm">{{ item.icon }}</span>
                         <span class="nav-text">{{ item.label }}</span>
                     </a>
                 {% endif %}
@@ -79,7 +79,7 @@
             {% if messages %}
                 {% for category, message in messages %}
                     <div class="alert alert-{{ category }}">
-                        <span class="alert-icon">{{ '✅' if category == 'success' else '⚠️' }}</span>
+                        <span class="alert-icon material-symbols-rounded g-icon-lg">{{ 'check_circle' if category == 'success' else 'warning' }}</span>
                         <span class="alert-msg">{{ message }}</span>
                     </div>
                 {% endfor %}
@@ -92,7 +92,7 @@
     <footer class="app-footer">
         <div class="footer-inner">
             <div class="footer-brand">
-                <span class="footer-emblem">🍽️</span>
+                <span class="footer-emblem material-symbols-rounded g-icon-sm">restaurant</span>
                 <strong>Smart Restaurant</strong> &mdash; Modern Digital POS &amp; Management System
             </div>
             <div class="footer-meta">
@@ -103,7 +103,7 @@
         </div>
     </footer>
 
-    <script src="{{ url_for('static', filename='js/app.js') }}?v=3.0"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}?v=3.2"></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>
