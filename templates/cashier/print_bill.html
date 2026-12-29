@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Bill #{{ order.order_number }}</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            width: 80mm;
+            margin: 0 auto;
+            padding: 4mm;
+            color: #111;
+        }
+        .center { text-align: center; }
+        .bold   { font-weight: bold; }
+        .divider { border-top: 1px dashed #333; margin: 6px 0; }
+        table { width: 100%; border-collapse: collapse; }
+        td, th { padding: 2px 0; font-size: 11px; }
+        th { border-bottom: 1px solid #333; }
+        .right { text-align: right; }
+        .total-row td { font-weight: bold; font-size: 13px; border-top: 1px dashed #333; padding-top: 4px; }
+        .footer-msg { margin-top: 10px; font-size: 10px; text-align: center; }
+        .print-btn { display: block; margin: 12px auto; padding: 8px 20px; background: #dc2626; color: #fff;
+                     border: 0; border-radius: 6px; cursor: pointer; font-size: 14px; }
+        @media print {
+            .print-btn { display: none; }
+            body { width: 80mm; }
+        }
+    </style>
+</head>
+<body>
+    <div class="center bold" style="font-size:15px;">Smart Restaurant</div>
+    <div class="center">📍 Rajkot, Gujarat</div>
+    <div class="divider"></div>
+
+    <div>Bill No : <strong>{{ order.order_number }}</strong></div>
+    <div>Table   : <strong>{{ order.table_number }}</strong></div>
+    <div>Waiter  : {{ order.waiter_name }}</div>
+    <div>Date    : {{ order_date }}</div>
+
+    <div class="divider"></div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th class="right">Qty</th>
+                <th class="right">Price</th>
+                <th class="right">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.item_name }}</td>
+                <td class="right">{{ item.quantity }}</td>
+                <td class="right">{{ '%.2f'|format(item.price) }}</td>
+                <td class="right">{{ '%.2f'|format(item.line_total) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="divider"></div>
+
+    <table>
+        <tr>
+            <td>Subtotal</td>
+            <td class="right">₹{{ '%.2f'|format(order.subtotal) }}</td>
+        </tr>
+        {% if order.discount > 0 %}
+        <tr>
+            <td>Discount</td>
+            <td class="right">-₹{{ '%.2f'|format(order.discount) }}</td>
+        </tr>
+        {% endif %}
+        {% if order.tax > 0 %}
+        <tr>
+            <td>Tax</td>
+            <td class="right">+₹{{ '%.2f'|format(order.tax) }}</td>
+        </tr>
+        {% endif %}
+        <tr class="total-row">
+            <td>TOTAL</td>
+            <td class="right">₹{{ '%.2f'|format(effective_total) }}</td>
+        </tr>
+    </table>
+
+    {% if payments %}
+    <div class="divider"></div>
+    <div class="bold">Payment</div>
+    {% for pay in payments %}
+    <div>{{ pay.payment_mode|upper }} : ₹{{ '%.2f'|format(pay.amount) }}</div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="divider"></div>
+
+    {% if order.notes %}
+    <div>Note: {{ order.notes }}</div>
+    <div class="divider"></div>
+    {% endif %}
+
+    <div class="footer-msg">
+        Thank you for visiting!<br>
+        Please visit again 😊<br>
+        <strong>Smart Restaurant</strong>
+    </div>
+
+    <div style="display:flex;gap:8px;justify-content:center;margin:12px auto;" class="print-btn">
+        <button style="padding:8px 20px;background:#dc2626;color:#fff;border:0;border-radius:6px;cursor:pointer;font-size:14px;" onclick="window.print()">🖨️ Print Bill</button>
+        <a style="padding:8px 16px;background:#fde5e5;border:1px solid #efa5a5;color:#991b1b;border-radius:6px;text-decoration:none;font-size:14px;display:inline-flex;align-items:center;" href="{{ url_for('cashier.index') }}">Back</a>
+    </div>
+    <script>window.onload = function() { window.print(); };</script>
+</body>
+</html>

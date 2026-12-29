@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1 class="page-title">Dashboard</h1>
+
+<!-- Feature 9: Live Stats (auto-refresh every 60s) -->
+<section class="grid grid-4">
+    <div class="card stat">
+        <span>Total Tables</span>
+        <strong>{{ stats.tables }}</strong>
+    </div>
+    <div class="card stat">
+        <span>Active Orders</span>
+        <strong id="liveActiveOrders">{{ stats.active_orders }}</strong>
+    </div>
+    <div class="card stat live-sales-card">
+        <span>Today Sales 💰</span>
+        <strong id="liveTodaySales">{{ money(stats.today_sales) }}</strong>
+        <small id="livePaidOrders" style="color:var(--muted);font-size:12px;">{{ stats.paid_orders }} orders paid</small>
+    </div>
+    <div class="card stat">
+        <span>Active Staff</span>
+        <strong>{{ stats.staff }}</strong>
+    </div>
+</section>
+
+<!-- Feature 14: 7-Day Revenue Bar Chart -->
+{% if can_access(['master_admin', 'manager']) %}
+<section class="card" style="margin-top:18px;">
+    <h2 style="margin-bottom:14px;">📈 Last 7 Days Revenue</h2>
+    <div style="overflow-x:auto;">
+    <svg width="{{ total_w }}" height="{{ chart_h + 52 }}" viewBox="0 -16 {{ total_w }} {{ chart_h + 52 }}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ef4444" />
+                <stop offset="100%" stop-color="#b91c1c" />
+            </linearGradient>
+        </defs>
+        {% for bar in chart_bars %}
+            <rect x="{{ bar.x }}" y="{{ bar.y }}" width="{{ bar_w }}" height="{{ bar.bar_h }}" fill="{{ bar.fill }}" rx="6"/>
+            <text x="{{ bar.x + bar_w / 2 }}" y="{{ bar.y - 6 }}" text-anchor="middle" font-size="10" fill="#b91c1c" font-weight="800" font-family="'Outfit', sans-serif">{{ bar.label }}</text>
+            <text x="{{ bar.x + bar_w / 2 }}" y="{{ chart_h + 18 }}" text-anchor="middle" font-size="12" fill="#962c2c" font-weight="700" font-family="'Plus Jakarta Sans', sans-serif">{{ bar.day }}</text>
+        {% endfor %}
+        <line x1="0" y1="{{ chart_h }}" x2="{{ total_w }}" y2="{{ chart_h }}" stroke="#eb9b9b" stroke-width="1.5"/>
+    </svg>
+    </div>
+</section>
+{% endif %}
+
+<section class="grid grid-3" style="margin-top: 18px;">
+    {% if can_access(['master_admin', 'manager', 'waiter']) %}
+        <a class="card" href="{{ url_for('waiter.index') }}">
+            <h2>Waiter Mobile Panel</h2>
+            <p>Open table buttons and take table-wise customer orders.</p>
+        </a>
+    {% endif %}
+
+    {% if can_access(['master_admin', 'manager', 'chef']) %}
+        <a class="card" href="{{ url_for('kitchen.index') }}">
+            <h2>Kitchen Panel</h2>
+            <p>View new orders and update preparing or served status.</p>
+        </a>
+    {% endif %}
+
+    {% if can_access(['master_admin', 'manager', 'cashier']) %}
+        <a class="card" href="{{ url_for('cashier.index') }}">
+            <h2>Billing Panel</h2>
+            <p>Generate table bills, accept payment and free tables.</p>
+        </a>
+    {% endif %}
+
+    {% if can_access(['master_admin', 'manager']) %}
+        <a class="card" href="{{ url_for('admin.salary') }}">
+            <h2>Salary Management</h2>
+            <p>Calculate monthly salary with attendance, bonus and advance.</p>
+        </a>
+    {% endif %}
+
+    {% if can_access(['master_admin']) %}
+        <a class="card" href="{{ url_for('admin.users') }}">
+            <h2>Master Admin</h2>
+            <p>Create users and control role-wise access for the system.</p>
+        </a>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<!-- Feature 9: Live Sales Auto-Refresh every 60 seconds -->
+<script>
+function refreshLiveSales() {
+    fetch(location.href, { headers: { 'X-Live-Stats': '1' } })
+        .catch(function() {});
+    setTimeout(function() { location.reload(); }, 60000);
+}
+refreshLiveSales();
+</script>
+{% endblock %}

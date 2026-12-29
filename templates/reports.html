@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1 class="page-title">Reports</h1>
+
+<section class="card">
+    <form class="form-grid" method="get">
+        <div>
+            <label for="date">Report Date</label>
+            <input id="date" type="date" name="date" value="{{ date }}">
+        </div>
+        <div style="align-self: end;">
+            <button class="btn btn-light" type="submit">Open Report</button>
+        </div>
+    </form>
+</section>
+
+<section class="grid grid-3" style="margin-top: 18px;">
+    <div class="card stat">
+        <span>Total Sales</span>
+        <strong>{{ money(total_sales) }}</strong>
+    </div>
+    <div class="card stat">
+        <span>Paid Orders</span>
+        <strong>{{ paid_orders }}</strong>
+    </div>
+    <div class="card stat">
+        <span>Active Orders</span>
+        <strong>{{ active_orders }}</strong>
+    </div>
+</section>
+
+<section class="grid grid-2" style="margin-top: 18px;">
+    <div class="card">
+        <h2>Top Items</h2>
+        {% if not top_items %}
+            <p class="empty-state">No paid items for this date.</p>
+        {% else %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Qty</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in top_items %}
+                            <tr>
+                                <td>{{ item.item_name }}</td>
+                                <td>{{ item.total_qty }}</td>
+                                <td>{{ money(item.total_amount) }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Waiter Performance</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Waiter</th>
+                        <th>Orders</th>
+                        <th>Sales</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in waiter_reports %}
+                        <tr>
+                            <td>{{ row.name }}</td>
+                            <td>{{ row.order_count }}</td>
+                            <td>{{ money(row.sales) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,67 +1,62 @@
-# 🍽️ Smart Restaurant Management System
+# 🍽️ Smart Restaurant Management System (Python / Flask + SQLite)
 
-A modern, full-stack, enterprise-grade restaurant management web application built with **PHP 8.2 (PDO)**, **MySQL / MariaDB**, **Vanilla ES6 JavaScript**, and custom **Red & White Ultra-Luxury Responsive CSS**.
+A complete, full-stack Restaurant POS, Management Web & Native Desktop Application built with **Python 3.12**, **Flask**, **SQLite**, **PyWebView**, **Jinja2 Templates**, **Vanilla ES6 JavaScript**, and custom **Classic & Pastel Red Responsive CSS**.
 
 ---
 
 ## 🌟 Key Features
 
-### 1. 📱 Waiter Mobile POS
-- **Touch-Friendly Tap-to-Order**: Instant tap increments quantity (`[ - 1 + ]` counter).
-- **Real-Time Menu Search & Veg/Non-Veg Filter**: Instant item search by name or dietary preference.
-- **Live Table Occupancy Timer**: Real-time elapsed time display with warning alert for tables occupied >45 minutes.
-
-### 2. 🍳 Kitchen Display System (KDS)
-- **Auto-Refresh**: Live 30-second countdown and automatic screen refresh without page reload.
-- **Order Age Visuals**: Color-coded borders based on waiting time (🟢 <10m, 🟡 10-20m, 🔴 >20m urgent).
-- **Item-Level Ready Tick**: Chefs can mark individual dishes ready via AJAX.
-- **KOT Generation**: Printable Kitchen Order Tickets.
-
-### 3. 💳 Cashier POS & Billing
-- **Thermal Print Bill (80mm)**: One-click formatted receipt for standard thermal printers.
-- **Quick Cash Change Calculator**: Real-time balance calculator when accepting cash.
-- **Split Bill Capability**: Split bills seamlessly between multiple payers.
-
-### 4. 📲 Touchless Customer QR Menu
-- **Table-Specific QR Codes**: Scan table QR to open digital menu.
-- **Customer Self-Order**: Place order directly from phone browser.
-- **Bestseller Highlights**: Automatic badge for popular dishes.
-
-### 5. 👥 Staff HR, Attendance & Payroll
-- **One-Click Attendance**: Quick buttons for Present, Absent, Half-Day, and Leave.
-- **Automated Salary Calculation**: Monthly payroll with basic salary, attendance, overtime, bonuses, advance, and deductions.
-- **Printable Salary Slips**: Professional salary vouchers.
-
-### 6. 🔒 Enterprise Security & Audit Log
-- **Comprehensive Activity Log**: Audit trail recording user logins, failed attempts, orders, payments, and IP addresses.
-- **CSRF Defense**: Automatic CSRF token generation and form injection.
-- **Hardened Sessions**: `HttpOnly`, `SameSite=Lax`, and `session_regenerate_id()` protection.
-- **Security Headers**: `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`.
+1. **🖥️ Native Desktop App (`desktop_app.pyw`)**: Runs as a standalone Windows desktop app via `pywebview` with custom app icon, header zoom controls (`Ctrl +` / `Ctrl -` / `Ctrl 0`, default `60%` on desktop), and `F11` Fullscreen toggle.
+2. **🔓 1-Click Passwordless Login**: Instant one-click login cards for Master Admin, Manager, Waiter, Kitchen Chef, and Cashier (plus optional email login).
+3. **📱 Waiter Mobile POS**: Tap-to-order menu with instant quantity counters, live item search, Veg/Non-Veg filter, and real-time table occupancy timers (>45m warning).
+4. **🍳 Kitchen Display System (KDS)**: Live 30-second countdown & auto-refresh, order-age color coding (🟢 <10m, ⚠️ 10-20m, 🔴 >20m), AJAX item-level status ticks, and printable KOT.
+5. **💳 Cashier POS & Billing**: Discount/tax billing, 80mm thermal print receipt, live cash change calculator, and 2-part/3-part split bill payment.
+6. **📲 Touchless Customer QR Menu**: Offline-ready QR codes generated directly via Python (`qrcode` + `Pillow`), mobile self-ordering, and top-3 bestseller badges.
+7. **👥 Staff HR, Attendance & Payroll**: Quick one-click attendance buttons, overtime tracking, automated monthly salary calculation, and printable salary slips.
+8. **🔒 Enterprise Security & Audit Log**: Password hashing (`Werkzeug`), automatic CSRF protection, `HttpOnly`/`SameSite=Lax` sessions, HTTP security headers, and searchable Activity Log with pagination.
+9. **📈 Live Dashboard & Reports**: 7-day revenue SVG bar chart, daily sales report, top selling items, and waiter performance table.
 
 ---
 
 ## 🛠️ Technology Stack
 
-- **Backend**: PHP 8.2 (Object-Oriented PDO)
-- **Database**: MySQL / MariaDB (InnoDB, Foreign Key Cascades, UTF8MB4)
-- **Frontend**: HTML5, CSS3 Custom Properties (Red & White Luxury Design System), Vanilla ES6 JS
-- **Fonts**: Plus Jakarta Sans & Outfit (Google Fonts)
-- **Compatibility**: Mobile, Tablet, Desktop, Pos Terminals
+- **Backend**: Python 3.12, Flask 3.1 (Blueprints architecture)
+- **Desktop GUI**: PyWebView (`desktop_app.pyw`)
+- **Database**: SQLite 3 (`smart_restaurant.db` — auto-created & auto-seeded on first run)
+- **QR Generation**: `qrcode` + `Pillow` (works 100% offline)
+- **Frontend**: Jinja2 HTML5, CSS3 Custom Properties, Vanilla ES6 JS
 
 ---
 
-## 🚀 Local Installation (XAMPP)
+## 🚀 How to Run (Zero-XAMPP Setup)
 
-1. Clone or extract into `c:\xampp\htdocs\restorent`.
-2. Start **Apache** and **MySQL** in XAMPP.
-3. Open `http://localhost/phpmyadmin/`, create database `smart_restaurant`, and import `database.sql`.
-4. Open `http://localhost/restorent/` in your browser.
+### Option A: Desktop App Mode (Recommended — Native Window)
+Double-click the **`Smart Restaurant`** shortcut on your **Desktop**, or run:
+```bash
+pythonw desktop_app.pyw
+```
+*(Opens as a standalone desktop application window without browser address bars or terminal console!)*
+
+### Option B: Web Browser / LAN Mode (For Phone QR Menu)
+1. Install dependencies (one-time):
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. Run the Flask server:
+   ```bash
+   python app.py
+   ```
+   *(Or double-click `start_server.bat` on Windows)*
+3. Open in your browser:
+   ```
+   http://127.0.0.1:5000
+   ```
 
 ---
 
 ## 🔑 Demo Credentials
 
-All accounts use password: `password`
+Use **1-Click Login** on the login page (no password needed), or sign in with email (password optional; default password is **`password`**):
 
 | Role | Email |
 | :--- | :--- |
@@ -70,8 +65,3 @@ All accounts use password: `password`
 | **Waiter** | `waiter@restaurant.test` |
 | **Kitchen Chef** | `kitchen@restaurant.test` |
 | **Cashier** | `cashier@restaurant.test` |
-
----
-
-## 📄 License
-Academic & Commercial Project. All rights reserved.

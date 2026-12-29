@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1 class="page-title">Salary Management</h1>
+
+<section class="card">
+    <form class="form-grid" method="get">
+        <div>
+            <label for="month">Month</label>
+            <input id="month" type="month" name="month" value="{{ month }}">
+        </div>
+        <div style="align-self: end;">
+            <button class="btn btn-light" type="submit">Open Month</button>
+        </div>
+    </form>
+</section>
+
+<section class="grid grid-2" style="margin-top: 18px;">
+    {% for card in staff_cards %}
+        {% set row = card.row %}
+        {% set summary = card.summary %}
+        {% set record = card.record %}
+        <div class="card">
+            <h2>{{ row.full_name }}</h2>
+            <p>
+                <strong>{{ row.role }}</strong>
+                &nbsp; | &nbsp; Basic: {{ money(row.basic_salary) }}
+            </p>
+            <p>
+                Present: {{ summary.present_days }} days,
+                Leave/Absent: {{ summary.leave_days }} days,
+                Overtime: {{ summary.overtime_hours }} hours
+            </p>
+
+            {% if record %}
+                <div class="receipt" style="margin-bottom: 14px;">
+                    <strong>Net Salary: {{ money(record.net_salary) }}</strong><br>
+                    Bonus: {{ money(record.bonus) }},
+                    Advance: {{ money(record.advance) }},
+                    Deductions: {{ money(record.deductions) }}<br>
+                    Status:
+                    <span class="badge {{ badge_class(record.status) }}">
+                        {{ record.status|capitalize }}
+                    </span>
+                </div>
+            {% endif %}
+
+            <form class="form-grid" method="post">
+                <input type="hidden" name="action" value="generate">
+                <input type="hidden" name="staff_id" value="{{ row.id }}">
+                <input type="hidden" name="month" value="{{ month }}">
+
+                <div>
+                    <label>Bonus</label>
+                    <input type="number" step="0.01" min="0" name="bonus" value="{{ record.bonus if record else 0 }}">
+                </div>
+
+                <div>
+                    <label>Advance</label>
+                    <input type="number" step="0.01" min="0" name="advance" value="{{ record.advance if record else 0 }}">
+                </div>
+
+                <div>
+                    <label>Extra Deductions</label>
+                    <input type="number" step="0.01" min="0" name="deductions" value="0">
+                </div>
+
+                <div style="align-self: end;">
+                    <button class="btn" type="submit">Calculate</button>
+                </div>
+            </form>
+
+            {% if record %}
+                <form method="post" style="margin-top: 10px;" class="actions">
+                    <input type="hidden" name="action" value="paid">
+                    <input type="hidden" name="staff_id" value="{{ row.id }}">
+                    <input type="hidden" name="month" value="{{ month }}">
+                    {% if record.status != 'paid' %}
+                        <button class="btn btn-accent" type="submit">Mark Paid</button>
+                    {% endif %}
+                    <!-- Feature 15: Print Salary Slip -->
+                    <button class="btn btn-light no-print" type="button"
+                            data-name="{{ row.full_name }}"
+                            data-role="{{ row.role }}"
+                            data-month="{{ month }}"
+                            data-basic="{{ record.basic_salary }}"
+                            data-present="{{ record.present_days }}"
+                            data-leave="{{ record.leave_days }}"
+                            data-ot="{{ record.overtime_amount }}"
+                            data-bonus="{{ record.bonus }}"
+                            data-advance="{{ record.advance }}"
+                            data-deductions="{{ record.deductions }}"
+                            data-net="{{ record.net_salary }}"
+                            data-status="{{ record.status }}"
+                            onclick="printSlipFromBtn(this)">
+                        🖨️ Salary Slip
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function printSlipFromBtn(btn) {
+    var d = btn.dataset;
+    printSlip(d.name, d.role, d.month, d.basic, d.present, d.leave, d.ot, d.bonus, d.advance, d.deductions, d.net, d.status);
+}
+
+/* Feature 15: Salary Slip Print */
+function printSlip(name, role, month, basic, present, leave, ot, bonus, advance, deductions, net, status) {
+    var w = window.open('', '_blank', 'width=680,height=700');
+    var html = `<!doctype html><html><head><meta charset="utf-8"><title>Salary Slip</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 24px; color: #3d0909; background: #f9cece; max-width: 600px; margin: auto; }
+        .slip-box { background: #fde5e5; border: 1px solid #efa5a5; border-radius: 12px; padding: 24px; }
+        h2   { color: #b91c1c; margin-bottom: 4px; }
+        .divider { border-top: 2px dashed #eb9b9b; margin: 12px 0; }
+        table { width: 100%; border-collapse: collapse; }
+        td, th { padding: 8px 12px; border: 1px solid #efa5a5; font-size: 14px; }
+        th { background: #fad6d6; color: #7f1d1d; text-align: left; }
+        .total-row td, .total-row th { font-weight: bold; background: #fad2d2; font-size: 15px; }
+        .status { display:inline-block; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:700; }
+        .paid   { background:#dcfce7; color:#15803d; }
+        .pending{ background:#fef3c7; color:#b45309; }
+        .footer { margin-top: 24px; text-align: center; font-size: 12px; color: #962c2c; }
+        @media print { .no-print { display:none; } body { background: #fff; color: #111; } .slip-box { background: #fff; border: none; padding: 0; } }
+    </style></head><body><div class="slip-box">
+    <h2>Smart Restaurant</h2>
+    <p style="color:#667085;margin:0;">Salary Slip &mdash; ` + escapeHtml(month) + `</p>
+    <div class="divider"></div>
+    <table><tr><th>Employee</th><td>` + escapeHtml(name) + `</td></tr>
+    <tr><th>Role</th><td>` + escapeHtml(role) + `</td></tr>
+    <tr><th>Month</th><td>` + escapeHtml(month) + `</td></tr>
+    <tr><th>Status</th><td><span class="status ` + escapeHtml(status) + `">` + escapeHtml(status).toUpperCase() + `</span></td></tr>
+    </table>
+    <div class="divider"></div>
+    <table>
+    <tr><th>Basic Salary</th><td>&#8377;` + parseFloat(basic).toFixed(2) + `</td></tr>
+    <tr><th>Present Days</th><td>` + escapeHtml(present) + `</td></tr>
+    <tr><th>Leave Days</th><td>` + escapeHtml(leave) + `</td></tr>
+    <tr><th>Overtime Amount</th><td>&#8377;` + parseFloat(ot).toFixed(2) + `</td></tr>
+    <tr><th>Bonus</th><td>&#8377;` + parseFloat(bonus).toFixed(2) + `</td></tr>
+    <tr><th>Advance</th><td>&#8377;` + parseFloat(advance).toFixed(2) + `</td></tr>
+    <tr><th>Deductions</th><td>&#8377;` + parseFloat(deductions).toFixed(2) + `</td></tr>
+    <tr class="total-row"><th>Net Salary</th><td>&#8377;` + parseFloat(net).toFixed(2) + `</td></tr>
+    </table>
+    <div class="footer">
+        <p>Generated on ` + new Date().toLocaleDateString('en-IN') + `</p>
+        <p>Smart Restaurant &mdash; Rajkot, Gujarat</p>
+    </div>
+    <br><button onclick="window.print()" class="no-print" style="padding:8px 20px;background:#dc2626;color:#fff;border:0;border-radius:6px;cursor:pointer;font-size:14px;">🖨️ Print</button>
+    </div></body></html>`;
+    if (window.AndroidPrint && window.AndroidPrint.printHtml) {
+        window.AndroidPrint.printHtml(html);
+        return;
+    }
+    if (w && !w.closed) {
+        w.document.write(html);
+        w.document.close();
+        w.focus();
+        setTimeout(function() { w.print(); }, 500);
+    } else {
+        var frame = document.createElement('iframe');
+        frame.style.position = 'fixed';
+        frame.style.right = '0';
+        frame.style.bottom = '0';
+        frame.style.width = '0';
+        frame.style.height = '0';
+        frame.style.border = '0';
+        document.body.appendChild(frame);
+        frame.contentDocument.open();
+        frame.contentDocument.write(html);
+        frame.contentDocument.close();
+        setTimeout(function() {
+            frame.contentWindow.focus();
+            frame.contentWindow.print();
+            setTimeout(function() { frame.remove(); }, 2000);
+        }, 300);
+    }
+}
+</script>
+{% endblock %}

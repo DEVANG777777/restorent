@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1 class="page-title">📋 Activity Log</h1>
+
+<!-- Filter Bar -->
+<section class="card" style="margin-bottom:18px;">
+    <form method="get" class="form-grid" style="grid-template-columns: repeat(4, minmax(0,1fr));">
+        <div>
+            <label>Action Type</label>
+            <select name="action">
+                <option value="">All Actions</option>
+                {% for act in actions %}
+                    <option value="{{ act }}" {{ 'selected' if filter_action == act else '' }}>
+                        {{ act }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label>User Name</label>
+            <input type="text" name="user" value="{{ filter_user }}" placeholder="Search user...">
+        </div>
+        <div>
+            <label>Date</label>
+            <input type="date" name="date" value="{{ filter_date }}">
+        </div>
+        <div style="align-self:end;display:flex;gap:8px;">
+            <button class="btn" type="submit">🔍 Filter</button>
+            <a class="btn btn-light" href="{{ url_for('admin.activity_log') }}">Clear</a>
+        </div>
+    </form>
+</section>
+
+<!-- Stats Bar -->
+<div class="activity-stats-bar">
+    <span>Total <strong>{{ total_rows }}</strong> entries</span>
+    {% if filter_action or filter_user or filter_date %}
+        <span class="badge badge-warning">Filtered</span>
+    {% endif %}
+    <span style="margin-left:auto;color:var(--muted);font-size:13px;">
+        Page {{ page }} of {{ total_pages if total_pages > 1 else 1 }}
+    </span>
+</div>
+
+<!-- Log Table -->
+<section class="card" style="margin-top:12px;">
+    {% if not logs %}
+        <p class="empty-state">No activity logs found.</p>
+    {% else %}
+    <div class="table-wrap">
+        <table style="min-width:800px;">
+            <thead>
+                <tr>
+                    <th style="width:140px;">Date &amp; Time</th>
+                    <th style="width:110px;">Action</th>
+                    <th style="width:130px;">User</th>
+                    <th style="width:90px;">Role</th>
+                    <th>Description</th>
+                    <th style="width:110px;">IP Address</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td style="font-size:12px;color:var(--muted);white-space:nowrap;">
+                        {{ log.formatted_time }}
+                    </td>
+                    <td>
+                        <span class="badge {{ log.badge_cls }}" style="font-size:11px;white-space:nowrap;">
+                            {{ log.icon }} {{ log.action }}
+                        </span>
+                    </td>
+                    <td>
+                        <strong>{{ log.user_name or 'Guest' }}</strong>
+                    </td>
+                    <td>
+                        {% if log.role %}
+                            <span class="badge badge-info" style="font-size:11px;">{{ role_label(log.role) }}</span>
+                        {% else %}
+                            <span style="color:var(--muted);">—</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-size:13px;">{{ log.description or '' }}</td>
+                    <td style="font-size:12px;color:var(--muted);font-family:monospace;">{{ log.ip_address or '' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if total_pages > 1 %}
+    <div class="activity-pagination">
+        {% for link in pagination_links %}
+            <a href="{{ link.url }}"
+               class="page-btn {{ 'active' if link.page == page else '' }}">
+                {{ link.page }}
+            </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endif %}
+</section>
+{% endblock %}

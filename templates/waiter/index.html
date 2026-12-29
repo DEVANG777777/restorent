@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1 class="page-title">Waiter Mobile Panel</h1>
+
+{% if not tables %}
+    <section class="card">
+        <p class="empty-state">No tables found. Add tables from Master Admin first.</p>
+    </section>
+{% else %}
+    <section class="table-grid">
+        {% for table in tables %}
+            <a class="table-tile {{ table.status }}"
+               href="{{ url_for('waiter.order', table_id=table.id) }}"
+               {% if table.order_ts %}data-since="{{ table.order_ts }}"{% endif %}>
+                <strong>{{ table.table_number }}</strong>
+                <span class="badge {{ badge_class(table.status) }}">
+                    {{ money(table.table_total) }}
+                </span>
+                {% if table.order_ts %}
+                    <small class="table-timer" id="timer_{{ table.id }}">⏱ --:--</small>
+                {% endif %}
+            </a>
+        {% endfor %}
+    </section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if tables %}
+<!-- Feature 3: Live Table Occupancy Timer -->
+<script>
+function updateTimers() {
+    var now = Math.floor(Date.now() / 1000);
+    document.querySelectorAll('.table-tile[data-since]').forEach(function(tile) {
+        var since   = parseInt(tile.dataset.since, 10);
+        var elapsed = Math.max(0, now - since);
+        var mins    = Math.floor(elapsed / 60);
+        var secs    = elapsed % 60;
+        var id      = tile.querySelector('.table-timer');
+        if (id) {
+            id.textContent = '⏱ ' + String(mins).padStart(2,'0') + ':' + String(secs).padStart(2,'0');
+            if (mins >= 45) {
+                tile.classList.add('timer-warn');
+            }
+        }
+    });
+}
+updateTimers();
+setInterval(updateTimers, 1000);
+</script>
+{% endif %}
+{% endblock %}

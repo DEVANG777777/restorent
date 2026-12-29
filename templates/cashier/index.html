@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1 class="page-title">Billing Panel</h1>
+
+{% if not orders %}
+    <section class="card">
+        <p class="empty-state">No active bills.</p>
+    </section>
+{% else %}
+    <section class="grid grid-2">
+        {% for order in orders %}
+            <div class="card">
+                <h2>{{ order.table_number }}</h2>
+                <p>
+                    <strong>{{ order.order_number }}</strong>
+                    <span class="badge {{ badge_class(order.status) }}">
+                        {{ order_status_label(order.status) }}
+                    </span>
+                </p>
+
+                <div class="receipt">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Qty</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order['items'] %}
+                                    <tr>
+                                        <td>{{ item.item_name }}</td>
+                                        <td>{{ item.quantity }}</td>
+                                        <td>{{ money(item.line_total) }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>Subtotal: <strong>{{ money(order.subtotal) }}</strong></p>
+                    <p>Discount: {{ money(order.discount) }} | Tax: {{ money(order.tax) }}</p>
+                    <h3>Total: {{ money(order.effective_total) }}</h3>
+                </div>
+
+                <form class="form-grid" method="post" style="margin-top: 14px;">
+                    <input type="hidden" name="action" value="bill">
+                    <input type="hidden" name="order_id" value="{{ order.id }}">
+
+                    <div>
+                        <label>Discount</label>
+                        <input type="number" step="0.01" min="0" name="discount" value="{{ order.discount }}">
+                    </div>
+
+                    <div>
+                        <label>Tax</label>
+                        <input type="number" step="0.01" min="0" name="tax" value="{{ order.tax }}">
+                    </div>
+
+                    <div style="align-self: end;">
+                        <button class="btn btn-accent" type="submit">Generate Bill</button>
+                    </div>
+                </form>
+
+                {% if order.status == 'bill_pending' %}
+                    <form class="actions" method="post" style="margin-top: 10px;">
+                        <input type="hidden" name="action" value="pay">
+                        <input type="hidden" name="order_id" value="{{ order.id }}">
+                        <select name="payment_mode" style="max-width: 150px;" id="paymode_{{ order.id }}" onchange="toggleChangeCalc({{ order.id }})">
+                            <option value="cash">Cash</option>
+                            <option value="upi">UPI</option>
+                            <option value="card">Card</option>
+                        </select>
+                        <!-- Feature 8: Change Calculator -->
+                        <div class="change-calc" id="change_calc_{{ order.id }}">
+                            <input type="number" step="0.01" min="0" placeholder="Cash received ₹"
+                                   id="cash_received_{{ order.id }}"
+                                   oninput="calcChange({{ order.id }}, {{ order.effective_total }})"
+                                   style="max-width:140px;">
+                            <span class="change-result" id="change_result_{{ order.id }}"></span>
+                        </div>
+                        <button class="btn" type="submit">Complete Payment</button>
+                        <a class="btn btn-light" href="{{ url_for('cashier.split_bill', order_id=order.id) }}">Split Bill</a>
+                        <!-- Feature 7: Thermal Print -->
+                        <a class="btn btn-light" href="{{ url_for('cashier.print_bill', order_id=order.id) }}" target="_blank">🖨️ Print Bill</a>
+                    </form>
+                {% else %}
+                    <div class="actions" style="margin-top:10px;">
+                        <a class="btn btn-light" href="{{ url_for('cashier.split_bill', order_id=order.id) }}">Split Bill</a>
+                        <a class="btn btn-light" href="{{ url_for('cashier.print_bill', order_id=order.id) }}" target="_blank">🖨️ Print Bill</a>
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+/* Feature 8: Change Calculator */
+function toggleChangeCalc(orderId) {
+    var mode = document.getElementById('paymode_' + orderId).value;
+    var calc = document.getElementById('change_calc_' + orderId);
+    calc.style.display = mode === 'cash' ? 'flex' : 'none';
+    document.getElementById('change_result_' + orderId).textContent = '';
+}
+
+function calcChange(orderId, total) {
+    var received = parseFloat(document.getElementById('cash_received_' + orderId).value) || 0;
+    var change   = received - total;
+    var el       = document.getElementById('change_result_' + orderId);
+    if (received <= 0) { el.textContent = ''; return; }
+    if (change < 0) {
+        el.textContent  = '⚠️ Short by ₹' + Math.abs(change).toFixed(2);
+        el.style.color  = '#dc2626';
+    } else {
+        el.textContent  = '✅ Change: ₹' + change.toFixed(2);
+        el.style.color  = '#15803d';
+    }
+}
+
+/* Init: show calculator only for cash by default */
+document.querySelectorAll('.change-calc').forEach(function(el) { el.style.display = 'flex'; });
+</script>
+{% endblock %}

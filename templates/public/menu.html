@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ page_title }} | Smart Restaurant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .bestseller-badge { background:#fef3c7; color:#b45309; border-radius:999px; font-size:11px; font-weight:800; padding:2px 8px; margin-left:6px; }
+        .qr-order-form .tap-menu-list { max-height: 60vh; overflow-y: auto; }
+        .veg-dot { display:inline-block; width:10px; height:10px; border-radius:2px; border:2px solid; margin-right:4px; vertical-align:middle; }
+        .veg-dot.veg { background:#16a34a; border-color:#16a34a; }
+        .veg-dot.nonveg { background:#dc2626; border-color:#dc2626; }
+        .success-box { background:#dcfce7; border:1px solid #86efac; border-radius:8px; color:#15803d; font-weight:700; padding:18px; text-align:center; margin:18px 0; font-size:16px; }
+        .error-box   { background:#fee2e2; border:1px solid #fca5a5; border-radius:8px; color:#dc2626; font-weight:700; padding:14px; margin:10px 0; }
+    </style>
+</head>
+<body>
+    <main class="customer-menu">
+        <header class="menu-hero">
+            <h1>Smart Restaurant Menu</h1>
+            {% if table %}
+                <p>Table {{ table.table_number }} &nbsp;|&nbsp; Scan &amp; Order</p>
+            {% else %}
+                <p>Digital Menu</p>
+            {% endif %}
+        </header>
+
+        {% if order_success %}
+            <div class="success-box">
+                ✅ Your order has been sent to the kitchen!<br>
+                <small>Our waiter will confirm shortly.</small>
+            </div>
+        {% endif %}
+
+        {% if order_error %}
+            <div class="error-box">⚠️ {{ order_error }}</div>
+        {% endif %}
+
+        <section class="card qr-order-form">
+            {% if not menu %}
+                <p class="empty-state">Menu is not available right now.</p>
+            {% else %}
+                {% if table %}
+                <!-- Feature 10: Self-order form -->
+                <form method="post">
+                    {{ csrf_field()|safe }}
+                    <input type="hidden" name="action" value="self_order">
+
+                    <!-- Filter bar -->
+                    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+                        <input type="text" id="qrSearch" placeholder="🔍 Search..." oninput="qrFilter()" style="flex:1;min-width:120px;">
+                        <button type="button" onclick="qrVeg('all')"    class="veg-filter-btn active" data-f="all">All</button>
+                        <button type="button" onclick="qrVeg('veg')"    class="veg-filter-btn"        data-f="veg">🟢 Veg</button>
+                        <button type="button" onclick="qrVeg('nonveg')" class="veg-filter-btn"        data-f="nonveg">🔴 Non-Veg</button>
+                    </div>
+
+                    <div class="tap-menu-list" id="qrMenuList">
+                    {% set ns = namespace(current_category='') %}
+                    {% for item in menu %}
+                        {% if ns.current_category != item.category_name %}
+                            {% set ns.current_category = item.category_name %}
+                            <h3 class="tap-category" data-cat="{{ item.category_name }}">{{ ns.current_category }}</h3>
+                        {% endif %}
+                        <div class="tap-item"
+                             data-id="{{ item.id }}"
+                             data-name="{{ item.item_name|lower }}"
+                             data-veg="{{ 'veg' if item.is_veg else 'nonveg' }}"
+                             data-cat="{{ item.category_name }}"
+                             onclick="qrTap(this)">
+                            <div class="tap-item-info">
+                                <strong>
+                                    <span class="veg-dot {{ 'veg' if item.is_veg else 'nonveg' }}"></span>
+                                    {{ item.item_name }}
+                                    <!-- Feature 11: Best Seller Badge -->
+                                    {% if item.id in top_items %}
+                                        <span class="bestseller-badge">🔥 Best Seller</span>
+                                    {% endif %}
+                                </strong>
+                                <span>{{ money(item.price) }}</span>
+                            </div>
+                            <div class="tap-item-right">
+                                <div class="tap-counter" id="qr_counter_{{ item.id }}" style="display:none;" onclick="event.stopPropagation()">
+                                    <button type="button" class="tap-btn" onclick="qrChange({{ item.id }}, -1)">−</button>
+                                    <span class="tap-qty" id="qr_qty_display_{{ item.id }}">0</span>
+                                    <button type="button" class="tap-btn" onclick="qrChange({{ item.id }}, 1)">+</button>
+                                </div>
+                                <div class="tap-add-hint" id="qr_hint_{{ item.id }}">
+                                    <span class="tap-plus-icon">＋</span>
+                                </div>
+                            </div>
+                            <input type="hidden" name="items[{{ item.id }}]" id="qr_qty_{{ item.id }}" value="0">
+                        </div>
+                    {% endfor %}
+                    </div>
+
+                    <div id="qrSummaryBar" class="order-summary-bar" style="display:none;margin-top:10px;">
+                        <span id="qrSummaryText">0 items</span>
+                    </div>
+
+                    <label for="qr_notes" style="margin-top:14px;">Special Note</label>
+                    <textarea id="qr_notes" name="notes" placeholder="Less spicy, no onion..."></textarea>
+
+                    <button class="btn" type="submit" style="margin-top:14px;width:100%;font-size:16px;">
+                        🛒 Place Order
+                    </button>
+                </form>
+
+                {% else %}
+                <!-- View-only menu (no table) -->
+                <div class="menu-list">
+                    {% set ns = namespace(current_category='') %}
+                    {% for item in menu %}
+                        {% if ns.current_category != item.category_name %}
+                            {% set ns.current_category = item.category_name %}
+                            <h2>{{ ns.current_category }}</h2>
+                        {% endif %}
+                        <div class="menu-row menu-row-view">
+                            <div>
+                                <span class="veg-dot {{ 'veg' if item.is_veg else 'nonveg' }}"></span>
+                                <strong>{{ item.item_name }}</strong>
+                                {% if item.id in top_items %}
+                                    <span class="bestseller-badge">🔥 Best Seller</span>
+                                {% endif %}
+                            </div>
+                            <span>{{ money(item.price) }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            {% endif %}
+        </section>
+    </main>
+
+<script>
+var qrQty = {};
+var qrVegFilter = 'all';
+
+function qrTap(el) {
+    qrChange(el.dataset.id, 1);
+}
+function qrChange(id, d) {
+    qrQty[id] = Math.max(0, (qrQty[id] || 0) + d);
+    document.getElementById('qr_qty_' + id).value     = qrQty[id];
+    document.getElementById('qr_qty_display_' + id).textContent = qrQty[id];
+    var counter = document.getElementById('qr_counter_' + id);
+    var hint    = document.getElementById('qr_hint_' + id);
+    var card    = document.querySelector('[data-id="' + id + '"].tap-item');
+    if (qrQty[id] > 0) { counter.style.display='flex'; hint.style.display='none'; card.classList.add('tap-selected'); }
+    else                { counter.style.display='none'; hint.style.display='flex'; card.classList.remove('tap-selected'); }
+    var total = Object.values(qrQty).reduce(function(a,b){return a+b;},0);
+    var bar   = document.getElementById('qrSummaryBar');
+    if (total > 0) { bar.style.display='flex'; document.getElementById('qrSummaryText').textContent = total + ' item' + (total!==1?'s':'') + ' selected'; }
+    else           { bar.style.display='none'; }
+}
+function qrFilter() {
+    var q = document.getElementById('qrSearch').value.toLowerCase();
+    applyQrFilters(q, qrVegFilter);
+}
+function qrVeg(f) {
+    qrVegFilter = f;
+    document.querySelectorAll('.veg-filter-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.f===f); });
+    applyQrFilters(document.getElementById('qrSearch').value.toLowerCase(), f);
+}
+function applyQrFilters(q, vf) {
+    document.querySelectorAll('#qrMenuList .tap-item').forEach(function(el){
+        el.style.display = ((!q||el.dataset.name.includes(q)) && (vf==='all'||el.dataset.veg===vf)) ? '' : 'none';
+    });
+    document.querySelectorAll('#qrMenuList .tap-category').forEach(function(h){
+        var cat = h.dataset.cat;
+        var hasVis = false;
+        document.querySelectorAll('#qrMenuList .tap-item').forEach(function(it){
+            if (it.dataset.cat === cat && it.style.display !== 'none') hasVis = true;
+        });
+        h.style.display = hasVis ? '' : 'none';
+    });
+}
+</script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

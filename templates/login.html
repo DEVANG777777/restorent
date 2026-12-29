@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login | Smart Restaurant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-page">
+    <div class="login-card" style="max-width: 520px;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+            <span class="brand-emblem" style="width:48px;height:48px;font-size:24px;">🍽️</span>
+            <div>
+                <h1 style="margin:0;font-size:26px;">Smart<span class="brand-accent">Restaurant</span></h1>
+                <span style="font-size:12px;font-weight:700;color:var(--muted);letter-spacing:0.04em;text-transform:uppercase;">Digital POS &amp; Management</span>
+            </div>
+        </div>
+
+        <p style="margin:10px 0 18px;">Click any account below to login directly (no password required).</p>
+
+        {% if error %}
+            <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+
+        {% if quick_users %}
+            {% set role_icons = {
+                'master_admin': '👑',
+                'manager': '👔',
+                'waiter': '📱',
+                'chef': '🍳',
+                'cashier': '💳'
+            } %}
+            <form method="post" class="quick-login-grid">
+                {{ csrf_field()|safe }}
+                {% for u in quick_users %}
+                    <button type="submit" name="quick_user_id" value="{{ u.id }}" class="quick-login-btn">
+                        <span class="ql-icon">{{ role_icons.get(u.role, '👤') }}</span>
+                        <span class="ql-meta">
+                            <strong>{{ u.name }}</strong>
+                            <small>{{ role_label(u.role) }}</small>
+                        </span>
+                        <span class="ql-arrow">&rarr;</span>
+                    </button>
+                {% endfor %}
+            </form>
+        {% endif %}
+
+        <div class="login-divider"><span>OR LOGIN WITH EMAIL</span></div>
+
+        <form method="post">
+            {{ csrf_field()|safe }}
+            <div style="margin-bottom:14px;">
+                <label for="email">Email Address</label>
+                <input id="email" type="email" name="email" value="{{ email }}" placeholder="admin@restaurant.test" required autocomplete="email">
+            </div>
+
+            <div style="margin-bottom:16px;">
+                <label for="password">Password <span style="font-weight:500;color:var(--muted);">(Optional)</span></label>
+                <input id="password" type="password" name="password" placeholder="Leave empty to login without password" autocomplete="current-password">
+            </div>
+
+            <button class="btn" type="submit" style="width: 100%;font-size:15px;min-height:46px;">
+                Sign In to Dashboard &rarr;
+            </button>
+        </form>
+    </div>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

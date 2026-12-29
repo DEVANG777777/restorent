@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1 class="page-title">Table Management</h1>
+
+<section class="card">
+    <h2>Add Table</h2>
+    <form class="form-grid" method="post">
+        <input type="hidden" name="action" value="create">
+
+        <div>
+            <label for="table_number">Table Number</label>
+            <input id="table_number" type="number" name="table_number" min="1" required>
+        </div>
+
+        <div>
+            <label for="capacity">Capacity</label>
+            <input id="capacity" type="number" name="capacity" min="1" value="4" required>
+        </div>
+
+        <div style="align-self: end;">
+            <button class="btn" type="submit">Add Table</button>
+        </div>
+    </form>
+</section>
+
+<section class="card" style="margin-top: 18px;">
+    <h2>Tables</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Table</th>
+                    <th>Capacity</th>
+                    <th>Status</th>
+                    <th>Update</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in tables %}
+                    <tr>
+                        <td>{{ row.table_number }}</td>
+                        <td>
+                            <input form="table-form-{{ row.id }}" style="max-width: 90px;" type="number" name="capacity" min="1" value="{{ row.capacity }}">
+                        </td>
+                        <td>
+                            <select form="table-form-{{ row.id }}" name="status" style="max-width: 160px;">
+                                <option value="free" {{ 'selected' if row.status == 'free' else '' }}>Free</option>
+                                <option value="occupied" {{ 'selected' if row.status == 'occupied' else '' }}>Occupied</option>
+                                <option value="bill_pending" {{ 'selected' if row.status == 'bill_pending' else '' }}>Bill Pending</option>
+                            </select>
+                        </td>
+                        <td>
+                            <form id="table-form-{{ row.id }}" class="actions" method="post">
+                                <input type="hidden" name="action" value="update">
+                                <input type="hidden" name="table_id" value="{{ row.id }}">
+                                <button class="btn btn-sm" type="submit">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

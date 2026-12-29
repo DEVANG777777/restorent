@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1 class="page-title">Staff Attendance</h1>
+
+<section class="card">
+    <form class="form-grid" method="get">
+        <div>
+            <label for="date">Attendance Date</label>
+            <input id="date" type="date" name="date" value="{{ date }}">
+        </div>
+        <div style="align-self: end;">
+            <button class="btn btn-light" type="submit">Open Date</button>
+        </div>
+    </form>
+</section>
+
+<section class="card" style="margin-top: 18px;">
+    <h2>Mark Attendance</h2>
+    {% if not staff %}
+        <p class="empty-state">No active staff found.</p>
+    {% else %}
+        <form method="post">
+            <input type="hidden" name="attendance_date" value="{{ date }}">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Staff</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Overtime Hours</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in staff %}
+                            {% set selected = row.attendance_status or 'present' %}
+                            <tr id="att_row_{{ row.id }}">
+                                <td>{{ row.full_name }}</td>
+                                <td>{{ row.role }}</td>
+                                <td>
+                                    <!-- Feature 13: Quick attendance buttons for today -->
+                                    {% if date == today %}
+                                    <div class="quick-att-btns" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;">
+                                        {% for s, lbl in [('present', '✅ Present'), ('absent', '❌ Absent'), ('half_day', '½ Half'), ('leave', '🏖 Leave')] %}
+                                        <button type="button"
+                                            class="quick-att-btn{{ ' att-active' if selected == s else '' }}"
+                                            data-status="{{ s }}"
+                                            data-staff="{{ row.id }}"
+                                            onclick="quickMark(this)">
+                                            {{ lbl }}
+                                        </button>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                    <select name="status[{{ row.id }}]" id="sel_{{ row.id }}">
+                                        <option value="present"  {{ 'selected' if selected == 'present'  else '' }}>Present</option>
+                                        <option value="absent"   {{ 'selected' if selected == 'absent'   else '' }}>Absent</option>
+                                        <option value="half_day" {{ 'selected' if selected == 'half_day' else '' }}>Half Day</option>
+                                        <option value="leave"    {{ 'selected' if selected == 'leave'    else '' }}>Leave</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="number" step="0.5" min="0" name="overtime_hours[{{ row.id }}]" value="{{ row.overtime_hours if row.overtime_hours is not none else 0 }}">
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <button class="btn" type="submit" style="margin-top: 16px;">Save All Attendance</button>
+        </form>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+/* Feature 13: Quick one-click attendance */
+function quickMark(btn) {
+    var staffId = btn.dataset.staff;
+    var status  = btn.dataset.status;
+    var dateEl  = document.querySelector('input[name="attendance_date"]');
+    var date    = dateEl ? dateEl.value : '{{ today }}';
+    var otEl    = document.querySelector('input[name="overtime_hours[' + staffId + ']"]');
+    var fd = new FormData();
+    fd.append('attendance_date', date);
+    fd.append('status[' + staffId + ']', status);
+    fd.append('overtime_hours[' + staffId + ']', otEl ? otEl.value : 0);
+    var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    if (csrfMeta) {
+        fd.append('_csrf_token', csrfMeta.getAttribute('content'));
+    }
+    fetch('{{ url_for("admin.attendance") }}', {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        body: fd
+    }).then(function() {
+        var sel = document.getElementById('sel_' + staffId);
+        if (sel) sel.value = status;
+        btn.closest('.quick-att-btns').querySelectorAll('.quick-att-btn').forEach(function(b){
+            b.classList.toggle('att-active', b.dataset.status === status);
+        });
+    });
+}
+</script>
+{% endblock %}

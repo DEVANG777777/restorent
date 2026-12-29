@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1 class="page-title">Split Bill - Table {{ order.table_number }}</h1>
+
+<section class="grid grid-2">
+    <div class="card">
+        <h2>Bill Details</h2>
+        <div class="receipt">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Qty</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                            <tr>
+                                <td>{{ item.item_name }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>{{ money(item.line_total) }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <h3>Total: {{ money(total) }}</h3>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Split Payment</h2>
+
+        <form class="form-grid" method="get">
+            <input type="hidden" name="order_id" value="{{ order_id }}">
+            <div>
+                <label for="parts">Split Parts</label>
+                <select id="parts" name="parts">
+                    <option value="2" {{ 'selected' if parts == 2 else '' }}>2 Parts</option>
+                    <option value="3" {{ 'selected' if parts == 3 else '' }}>3 Parts</option>
+                </select>
+            </div>
+            <div style="align-self: end;">
+                <button class="btn btn-light" type="submit">Calculate</button>
+            </div>
+        </form>
+
+        <form method="post" style="margin-top: 18px;">
+            <input type="hidden" name="action" value="pay_split">
+            <input type="hidden" name="order_id" value="{{ order_id }}">
+            <input type="hidden" name="parts" value="{{ parts }}">
+
+            <div class="menu-list">
+                {% for part, amount in split_amounts.items() %}
+                    <div class="menu-row">
+                        <div>
+                            <strong>Part {{ part }}</strong><br>
+                            <span>{{ money(amount) }}</span>
+                        </div>
+                        <label for="payment_mode_{{ part }}">Mode</label>
+                        <select id="payment_mode_{{ part }}" name="payment_mode[{{ part }}]">
+                            <option value="cash">Cash</option>
+                            <option value="upi">UPI</option>
+                            <option value="card">Card</option>
+                        </select>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <button class="btn" type="submit" style="margin-top: 14px;">Complete Split Payment</button>
+            <a class="btn btn-light" href="{{ url_for('cashier.index') }}" style="margin-top: 14px;">Back</a>
+        </form>
+    </div>
+</section>
+{% endblock %}

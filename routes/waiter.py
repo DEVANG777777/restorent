@@ -1,0 +1,199 @@
+import secrets
+from datetime import datetime
+from flask import Blueprint, flash, redirect, render_template, request, url_for
+from database import get_db
+from helpers import current_user, log_activity, login_required, parse_ts, role_required
+
+waiter_bp = Blueprint('waiter', __name__, url_prefix='/waiter')
+
+
+@waiter_bp.route('/')
+@login_required
+@role_required('master_admin', 'manager', 'waiter')
+def index():
+    db = get_db()
+    tables = db.execute('SELECT * FROM restaurant_tables ORDER BY table_number').fetchall()
+    table_cards = []
+    for table in tables:
+        active_order = db.execute(
+            """
+            SELECT id, order_number, status, subtotal, total, created_at
+            FROM orders
+            WHERE table_id = ?
+            AND status IN ("pending", "preparing", "served", "bill_pending")
+            ORDER BY id DESC
+            LIMIT 1
+            """,
+            (table['id'],),
+        ).fetchone()
+        table_total = (
+            float(active_order['total'] or active_order['subtotal'])
+            if active_order
+            else 0.0
+        )
+        order_ts = parse_ts(active_order['created_at']) if active_order else 0
+        table_cards.append({
+            'id': table['id'],
+            'table_number': table['table_number'],
+            'status': table['status'],
+            'table_total': table_total,
+            'order_ts': order_ts,
+        })
+
+    return render_template('waiter/index.html', page_title='Waiter Panel', tables=table_cards)
+
+
+@waiter_bp.route('/order', methods=['GET', 'POST'])
+@login_required
+@role_required('master_admin', 'manager', 'waiter')
+def order():
+    db = get_db()
+    raw_table_id = request.args.get('table_id') or request.form.get('table_id') or '0'
+    try:
+        table_id = int(raw_table_id)
+    except ValueError:
+        table_id = 0
+    table_param = (request.args.get('table') or request.args.get('table_number') or '').strip()
+
+    table = None
+    if table_id > 0:
+        table = db.execute('SELECT * FROM restaurant_tables WHERE id = ? LIMIT 1', (table_id,)).fetchone()
+    if not table and table_param:
+        table = db.execute('SELECT * FROM restaurant_tables WHERE table_number = ? LIMIT 1', (table_param,)).fetchone()
+
+    if not table:
+        flash('Table not found.', 'error')
+        return redirect(url_for('waiter.index'))
+
+    table_id = int(table['id'])
+    page_title = f"Table {table['table_number']} Order"
+
+    if request.method == 'POST':
+        notes = request.form.get('notes', '').strip()
+        selected = {}
+        for key, val in request.form.items():
+            if key.startswith('items[') and key.endswith(']'):
+                try:
+                    item_id = int(key[6:-1])
+                    qty = int(val)
+                    if qty > 0:
+                        selected[item_id] = qty
+                except ValueError:
+                    continue
+
+        if not selected:
+            flash('Select at least one menu item.', 'error')
+            return redirect(url_for('waiter.order', table_id=table_id))
+
+        try:
+            placeholders = ','.join(['?'] * len(selected))
+            menu_items = db.execute(
+                f"""
+                SELECT menu_items.*, categories.status AS category_status
+                FROM menu_items
+                INNER JOIN categories ON categories.id = menu_items.category_id
+                WHERE menu_items.id IN ({placeholders})
+                AND menu_items.is_available = 1
+                AND categories.status = "active"
+                """,
+                tuple(selected.keys()),
+            ).fetchall()
+
+            if not menu_items:
+                raise RuntimeError('Selected menu items are not available.')
+
+            existing_order = db.execute(
+                """
+                SELECT * FROM orders
+                WHERE table_id = ?
+                AND status IN ("pending", "preparing", "served", "bill_pending")
+                ORDER BY id DESC
+                LIMIT 1
+                """,
+                (table_id,),
+            ).fetchone()
+
+            if existing_order:
+                order_id = int(existing_order['id'])
+            else:
+                order_number = 'ORD' + datetime.now().strftime('%y%m%d%H%M%S') + str(secrets.randbelow(900) + 100)
+                cur = db.execute(
+                    'INSERT INTO orders (order_number, table_id, waiter_id, notes) VALUES (?, ?, ?, ?)',
+                    (order_number, table_id, current_user()['id'], notes),
+                )
+                order_id = int(cur.lastrowid)
+
+            for menu_item in menu_items:
+                qty = selected[int(menu_item['id'])]
+                line_total = round(qty * float(menu_item['price']), 2)
+                db.execute(
+                    """
+                    INSERT INTO order_items (order_id, menu_item_id, item_name, quantity, price, line_total)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    (order_id, menu_item['id'], menu_item['item_name'], qty, menu_item['price'], line_total),
+                )
+
+            subtotal_row = db.execute(
+                'SELECT COALESCE(SUM(line_total), 0) FROM order_items WHERE order_id = ?',
+                (order_id,),
+            ).fetchone()
+            subtotal = round(float(subtotal_row[0]), 2) if subtotal_row else 0.0
+
+            db.execute(
+                """
+                UPDATE orders
+                SET subtotal = ?, discount = 0, tax = 0, total = ?, status = "pending", notes = COALESCE(NULLIF(?, ""), notes)
+                WHERE id = ?
+                """,
+                (subtotal, subtotal, notes, order_id),
+            )
+            db.execute('UPDATE restaurant_tables SET status = "occupied" WHERE id = ?', (table_id,))
+            db.commit()
+
+            log_activity('ORDER_PLACED', f"Order placed for Table {table['table_number']} | Order #{order_id} | Items: {len(selected)}")
+            flash('Order sent to kitchen.', 'success')
+        except Exception:
+            db.rollback()
+            flash('Unable to place order.', 'error')
+
+        return redirect(url_for('waiter.order', table_id=table_id))
+
+    active_order = db.execute(
+        """
+        SELECT * FROM orders
+        WHERE table_id = ?
+        AND status IN ("pending", "preparing", "served", "bill_pending")
+        ORDER BY id DESC
+        LIMIT 1
+        """,
+        (table_id,),
+    ).fetchone()
+
+    order_items = []
+    if active_order:
+        order_items = db.execute(
+            'SELECT * FROM order_items WHERE order_id = ? ORDER BY id DESC',
+            (active_order['id'],),
+        ).fetchall()
+
+    menu = db.execute(
+        """
+        SELECT menu_items.*, categories.name AS category_name
+        FROM menu_items
+        INNER JOIN categories ON categories.id = menu_items.category_id
+        WHERE menu_items.is_available = 1
+        AND categories.status = "active"
+        ORDER BY categories.name, menu_items.item_name
+        """
+    ).fetchall()
+
+    return render_template(
+        'waiter/order.html',
+        page_title=page_title,
+        table=table,
+        table_id=table_id,
+        active_order=active_order,
+        order_items=order_items,
+        menu=menu,
+    )

@@ -1,0 +1,203 @@
+import calendar
+import hmac
+import secrets
+from datetime import datetime
+from functools import wraps
+from flask import flash, jsonify, redirect, request, session, url_for
+from markupsafe import Markup, escape
+from database import get_db
+
+
+def csrf_token():
+    """Return or generate the per-session CSRF token."""
+    if not session.get('_csrf_token'):
+        session['_csrf_token'] = secrets.token_hex(32)
+    return session['_csrf_token']
+
+
+def csrf_field():
+    """Return an HTML hidden input containing the CSRF token."""
+    return Markup(f'<input type="hidden" name="_csrf_token" value="{escape(csrf_token())}">')
+
+
+def verify_csrf():
+    """Validate CSRF token on POST requests; returns a response on failure or None."""
+    if request.method == 'POST':
+        token = request.form.get('_csrf_token') or request.headers.get('X-CSRF-Token', '')
+        session_token = session.get('_csrf_token', '')
+        if not token or not session_token or not hmac.compare_digest(session_token, token):
+            if request.path == '/kitchen/item_status':
+                return jsonify({'ok': False, 'msg': 'Security validation failed (Invalid CSRF token).'}), 403
+            flash('Security validation failed (Invalid CSRF token). Please try again.', 'error')
+            if current_user():
+                return redirect(url_for('main.dashboard'))
+            return redirect(request.referrer or url_for('auth.login'))
+    return None
+
+
+def current_user():
+    """Return the logged-in user dictionary from session or None."""
+    return session.get('user')
+
+
+def login_required(view):
+    """Redirect unauthenticated visitors to the login page."""
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if not current_user():
+            return redirect(url_for('auth.login'))
+        return view(*args, **kwargs)
+    return wrapped
+
+
+def can_access(roles):
+    """Check if the current user holds one of the allowed roles (master_admin bypasses)."""
+    user = current_user()
+    if not user:
+        return False
+    if user.get('role') == 'master_admin':
+        return True
+    if isinstance(roles, str):
+        roles = [roles]
+    return user.get('role') in roles
+
+
+def role_required(*roles):
+    """Restrict access to users holding any of the given roles."""
+    def decorator(view):
+        @wraps(view)
+        def wrapped(*args, **kwargs):
+            if not current_user():
+                return redirect(url_for('auth.login'))
+            if not can_access(list(roles)):
+                flash('You do not have permission to open this page.', 'error')
+                return redirect(url_for('main.dashboard'))
+            return view(*args, **kwargs)
+        return wrapped
+    return decorator
+
+
+def money(amount):
+    """Format a numeric amount in Rs. with two decimal places."""
+    return f'Rs. {float(amount or 0):,.2f}'
+
+
+def role_label(role):
+    """Return human-readable label for a system role."""
+    labels = {
+        'master_admin': 'Master Admin',
+        'manager': 'Manager',
+        'waiter': 'Waiter',
+        'chef': 'Kitchen/Chef',
+        'cashier': 'Cashier',
+    }
+    return labels.get(role, str(role).capitalize())
+
+
+def table_status_label(status):
+    """Return human-readable label for a table status."""
+    labels = {
+        'free': 'Free',
+        'occupied': 'Occupied',
+        'bill_pending': 'Bill Pending',
+    }
+    return labels.get(status, str(status).capitalize())
+
+
+def order_status_label(status):
+    """Return human-readable label for an order or item status."""
+    labels = {
+        'pending': 'Pending',
+        'preparing': 'Preparing',
+        'served': 'Served',
+        'bill_pending': 'Bill Pending',
+        'paid': 'Paid',
+        'cancelled': 'Cancelled',
+    }
+    return labels.get(status, str(status).capitalize())
+
+
+def badge_class(status):
+    """Map status keys to CSS badge utility classes."""
+    classes = {
+        'active': 'badge-success',
+        'inactive': 'badge-muted',
+        'free': 'badge-success',
+        'occupied': 'badge-warning',
+        'bill_pending': 'badge-danger',
+        'pending': 'badge-warning',
+        'preparing': 'badge-info',
+        'served': 'badge-success',
+        'paid': 'badge-success',
+        'cancelled': 'badge-muted',
+        'present': 'badge-success',
+        'absent': 'badge-danger',
+        'half_day': 'badge-warning',
+        'leave': 'badge-info',
+    }
+    return classes.get(status, 'badge-muted')
+
+
+def count_rows(sql, params=()):
+    """Execute a COUNT(*) query and return integer scalar result."""
+    row = get_db().execute(sql, params).fetchone()
+    return int(row[0]) if row else 0
+
+
+def first_day_of_month(month_str):
+    """Convert YYYY-MM string to YYYY-MM-01, defaulting to current month on invalid input."""
+    try:
+        dt = datetime.strptime(month_str.strip() + '-01', '%Y-%m-%d')
+        return dt.strftime('%Y-%m-01')
+    except Exception:
+        return datetime.now().strftime('%Y-%m-01')
+
+
+def last_day_of_month(month_start_str):
+    """Return YYYY-MM-DD for the last day of the month given YYYY-MM-01."""
+    dt = datetime.strptime(month_start_str, '%Y-%m-%d')
+    last_day = calendar.monthrange(dt.year, dt.month)[1]
+    return dt.replace(day=last_day).strftime('%Y-%m-%d')
+
+
+def parse_ts(dt_str):
+    """Parse SQLite local datetime string into Unix epoch integer seconds."""
+    if not dt_str:
+        return 0
+    for fmt in ('%Y-%m-%d %H:%M:%S', '%Y-%m-%dT%H:%M:%S', '%Y-%m-%d'):
+        try:
+            return int(datetime.strptime(str(dt_str)[:19], fmt).timestamp())
+        except ValueError:
+            continue
+    return 0
+
+
+def format_dt(dt_str, fmt='%d/%m/%Y %H:%M:%S'):
+    """Format SQLite datetime string using strftime."""
+    if not dt_str:
+        return ''
+    for in_fmt in ('%Y-%m-%d %H:%M:%S', '%Y-%m-%dT%H:%M:%S', '%Y-%m-%d'):
+        try:
+            return datetime.strptime(str(dt_str)[:19], in_fmt).strftime(fmt)
+        except ValueError:
+            continue
+    return str(dt_str)
+
+
+def log_activity(action, description=''):
+    """Silently log user actions to activity_logs table."""
+    try:
+        user = current_user()
+        user_id = int(user['id']) if user else None
+        name = user['name'] if user else 'Guest'
+        role = user['role'] if user else None
+        ip = request.remote_addr or '0.0.0.0'
+        db = get_db()
+        db.execute(
+            'INSERT INTO activity_logs (user_id, user_name, role, action, description, ip_address) VALUES (?, ?, ?, ?, ?, ?)',
+            (user_id, name, role, action, description, ip),
+        )
+        db.commit()
+    except Exception:
+        # Silent — never break the app due to logging failure
+        pass

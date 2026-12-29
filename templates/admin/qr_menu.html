@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1 class="page-title">QR Menu</h1>
+
+<section class="card">
+    <p>Customer table પરથી menu જોવા માટે આ QR code scan કરી શકે છે.</p>
+    <p><strong>Note:</strong> Phone માટે આ page PC IP address થી open કરો, જેમ કે <code>http://&lt;PC-IP&gt;:5000/admin/qr_menu</code>.</p>
+</section>
+
+{% if not tables %}
+    <section class="card" style="margin-top: 18px;">
+        <p class="empty-state">No tables found.</p>
+    </section>
+{% else %}
+    <section class="grid grid-4" style="margin-top: 18px;">
+        {% for table in tables %}
+            <div class="card qr-card">
+                <h2>{{ table.table_number }}</h2>
+                <img src="{{ table.qr_img_url }}" alt="QR menu for table {{ table.table_number }}">
+                <a class="btn btn-light" href="{{ table.menu_url }}" target="_blank">Open Menu</a>
+            </div>
+        {% endfor %}
+    </section>
+{% endif %}
+{% endblock %}
