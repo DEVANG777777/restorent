@@ -52,32 +52,59 @@ def users():
                 name = request.form.get('name', '').strip()
                 email = request.form.get('email', '').strip()
                 role = request.form.get('role', '')
+                new_password = request.form.get('password', '')
 
                 if user_id <= 0 or not name or not email or role not in roles:
                     flash('Please fill all user details correctly.', 'error')
+                elif current_user()['id'] == user_id and role != current_user()['role']:
+                    flash('You cannot change your own role.', 'error')
+                elif new_password and len(new_password) < 4:
+                    flash('Password must be at least 4 characters.', 'error')
                 else:
-                    db.execute(
-                        'UPDATE users SET name = ?, email = ?, role = ? WHERE id = ?',
-                        (name, email, role, user_id),
+                    existing_target = db.execute('SELECT role, status FROM users WHERE id = ? LIMIT 1', (user_id,)).fetchone()
+                    other_admins = count_rows(
+                        'SELECT COUNT(*) FROM users WHERE role = "master_admin" AND status = "active" AND id != ?',
+                        (user_id,),
                     )
-                    db.commit()
-                    if current_user()['id'] == user_id:
-                        user_sess = dict(session['user'])
-                        user_sess['name'] = name
-                        user_sess['email'] = email
-                        user_sess['role'] = role
-                        session['user'] = user_sess
-                    flash('User updated successfully.', 'success')
+                    if existing_target and existing_target['role'] == 'master_admin' and role != 'master_admin' and other_admins == 0:
+                        flash('At least one active Master Admin must remain in the system.', 'error')
+                    else:
+                        if new_password:
+                            db.execute(
+                                'UPDATE users SET name = ?, email = ?, role = ?, password = ? WHERE id = ?',
+                                (name, email, role, generate_password_hash(new_password), user_id),
+                            )
+                        else:
+                            db.execute(
+                                'UPDATE users SET name = ?, email = ?, role = ? WHERE id = ?',
+                                (name, email, role, user_id),
+                            )
+                        db.commit()
+                        if current_user()['id'] == user_id:
+                            user_sess = dict(session['user'])
+                            user_sess['name'] = name
+                            user_sess['email'] = email
+                            user_sess['role'] = role
+                            session['user'] = user_sess
+                        flash('User updated successfully.', 'success')
 
             elif action == 'status':
                 user_id = int(request.form.get('user_id', 0) or 0)
+                status = 'active' if request.form.get('status') == 'active' else 'inactive'
                 if current_user()['id'] == user_id:
                     flash('You cannot deactivate your own account.', 'error')
                 else:
-                    status = 'active' if request.form.get('status') == 'active' else 'inactive'
-                    db.execute('UPDATE users SET status = ? WHERE id = ?', (status, user_id))
-                    db.commit()
-                    flash('User status updated.', 'success')
+                    target_u = db.execute('SELECT role FROM users WHERE id = ? LIMIT 1', (user_id,)).fetchone()
+                    other_admins = count_rows(
+                        'SELECT COUNT(*) FROM users WHERE role = "master_admin" AND status = "active" AND id != ?',
+                        (user_id,),
+                    )
+                    if status == 'inactive' and target_u and target_u['role'] == 'master_admin' and other_admins == 0:
+                        flash('Cannot deactivate the last active Master Admin.', 'error')
+                    else:
+                        db.execute('UPDATE users SET status = ? WHERE id = ?', (status, user_id))
+                        db.commit()
+                        flash('User status updated.', 'success')
         except Exception:
             db.rollback()
             flash('Unable to save user. Email may already exist.', 'error')
@@ -423,6 +450,14 @@ def salary():
                 advance = max(0.0, float(request.form.get('advance', 0) or 0))
                 extra_deductions = max(0.0, float(request.form.get('deductions', 0) or 0))
 
+                existing_rec = db.execute(
+                    'SELECT status FROM salary_records WHERE staff_id = ? AND salary_month = ? LIMIT 1',
+                    (staff_id, month_start),
+                ).fetchone()
+                if existing_rec and existing_rec['status'] == 'paid':
+                    flash('Paid salary is locked and cannot be recalculated.', 'error')
+                    return redirect(url_for('admin.salary', month=month))
+
                 staff_row = db.execute('SELECT * FROM staff WHERE id = ? LIMIT 1', (staff_id,)).fetchone()
                 if not staff_row:
                     flash('Staff member not found.', 'error')
@@ -631,7 +666,9 @@ def activity_log():
         'LOGIN': {'icon': 'key', 'class': 'badge-success'},
         'LOGIN_FAILED': {'icon': 'block', 'class': 'badge-danger'},
         'LOGOUT': {'icon': 'logout', 'class': 'badge-muted'},
+        'PASSWORD_CHANGED': {'icon': 'lock_reset', 'class': 'badge-info'},
         'ORDER_PLACED': {'icon': 'shopping_cart', 'class': 'badge-info'},
+        'BILL_GENERATED': {'icon': 'receipt_long', 'class': 'badge-info'},
         'PAYMENT': {'icon': 'payments', 'class': 'badge-success'},
         'KITCHEN_STATUS': {'icon': 'soup_kitchen', 'class': 'badge-warning'},
     }

@@ -54,6 +54,10 @@ def index():
                     return redirect(url_for('cashier.index'))
                 sync_table_status(order['table_id'])
                 db.commit()
+                log_activity(
+                    'BILL_GENERATED',
+                    f"Bill for Order #{order_id} | Subtotal: {money(order['subtotal'])} | Discount: {money(discount)} | Tax: {money(tax)} | Total: {money(total)}",
+                )
                 flash('Bill generated.', 'success')
 
             elif action == 'pay':
@@ -84,9 +88,10 @@ def index():
                 )
                 new_table_status = sync_table_status(order['table_id'])
                 db.commit()
+                disc_note = f" | Discount: {money(order['discount'])}" if float(order['discount']) > 0 else ''
                 log_activity(
                     'PAYMENT',
-                    f"Payment of {money(amount)} received for Order #{order_id} via {mode.upper()}",
+                    f"Payment of {money(amount)} received for Order #{order_id} via {mode.upper()}{disc_note}",
                 )
                 if new_table_status == 'free':
                     flash('Payment completed and table is free.', 'success')
@@ -243,7 +248,8 @@ def split_bill():
             sync_table_status(order['table_id'])
             db.commit()
 
-            log_activity('PAYMENT', f"Split payment of {money(total)} ({parts} parts) completed for Order #{order_id}")
+            disc_note = f" | Discount: {money(order['discount'])}" if float(order['discount']) > 0 else ''
+            log_activity('PAYMENT', f"Split payment of {money(total)} ({parts} parts) completed for Order #{order_id}{disc_note}")
             flash('Split payment completed.', 'success')
             return redirect(url_for('cashier.index'))
         except Exception:

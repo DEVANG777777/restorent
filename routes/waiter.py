@@ -111,6 +111,9 @@ def order():
 
             if existing_order:
                 order_id = int(existing_order['id'])
+                existing_discount = float(existing_order['discount'])
+                existing_tax = float(existing_order['tax'])
+                next_status = 'bill_pending' if existing_order['status'] == 'bill_pending' else 'pending'
             else:
                 order_number = 'ORD' + datetime.now().strftime('%y%m%d%H%M%S') + str(secrets.randbelow(900) + 100)
                 cur = db.execute(
@@ -118,6 +121,9 @@ def order():
                     (order_number, table_id, current_user()['id'], notes),
                 )
                 order_id = int(cur.lastrowid)
+                existing_discount = 0.0
+                existing_tax = 0.0
+                next_status = 'pending'
 
             for menu_item in menu_items:
                 qty = selected[int(menu_item['id'])]
@@ -135,14 +141,15 @@ def order():
                 (order_id,),
             ).fetchone()
             subtotal = round(float(subtotal_row[0]), 2) if subtotal_row else 0.0
+            total = round(max(0.0, subtotal - existing_discount + existing_tax), 2)
 
             db.execute(
                 """
                 UPDATE orders
-                SET subtotal = ?, discount = 0, tax = 0, total = ?, status = "pending", notes = COALESCE(NULLIF(?, ""), notes)
+                SET subtotal = ?, total = ?, status = ?, notes = COALESCE(NULLIF(?, ""), notes)
                 WHERE id = ?
                 """,
-                (subtotal, subtotal, notes, order_id),
+                (subtotal, total, next_status, notes, order_id),
             )
             sync_table_status(table_id)
             db.commit()

@@ -54,6 +54,7 @@
                 <form method="post">
                     {{ csrf_field()|safe }}
                     <input type="hidden" name="action" value="self_order">
+                    <input type="hidden" name="order_nonce" value="{{ qr_nonce }}">
 
                     <!-- Filter bar -->
                     <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
@@ -146,12 +147,13 @@
 <script>
 var qrQty = {};
 var qrVegFilter = 'all';
+var MAX_QR_QTY = {{ max_qr_qty or 20 }};
 
 function qrTap(el) {
     qrChange(el.dataset.id, 1);
 }
 function qrChange(id, d) {
-    qrQty[id] = Math.max(0, (qrQty[id] || 0) + d);
+    qrQty[id] = Math.min(MAX_QR_QTY, Math.max(0, (qrQty[id] || 0) + d));
     document.getElementById('qr_qty_' + id).value     = qrQty[id];
     document.getElementById('qr_qty_display_' + id).textContent = qrQty[id];
     var counter = document.getElementById('qr_counter_' + id);

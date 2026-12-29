@@ -24,10 +24,9 @@
         .right { text-align: right; }
         .total-row td { font-weight: bold; font-size: 13px; border-top: 1px dashed #333; padding-top: 4px; }
         .footer-msg { margin-top: 10px; font-size: 10px; text-align: center; }
-        .print-btn { display: block; margin: 12px auto; padding: 8px 20px; background: #dc2626; color: #fff;
-                     border: 0; border-radius: 6px; cursor: pointer; font-size: 14px; }
+        .print-btn { display: flex; gap: 8px; justify-content: center; margin: 12px auto; }
         @media print {
-            .print-btn { display: none; }
+            .print-btn, .no-print { display: none !important; }
             body { width: 80mm; }
         }
     </style>
@@ -111,7 +110,7 @@
         <strong>Smart Restaurant</strong>
     </div>
 
-    <div style="display:flex;gap:8px;justify-content:center;margin:12px auto;" class="print-btn">
+    <div class="print-btn no-print">
         <button style="padding:8px 20px;background:#d62828;color:#fff;border:0;border-radius:6px;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:6px;" onclick="window.print()"><span class="material-symbols-rounded" style="font-size:16px;">print</span> Print Bill</button>
         <a style="padding:8px 16px;background:#f3f4f6;border:1px solid #d1d5db;color:#111827;border-radius:6px;text-decoration:none;font-size:14px;display:inline-flex;align-items:center;" href="{{ url_for('cashier.index') }}">Back</a>
     </div>

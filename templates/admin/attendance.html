@@ -96,12 +96,18 @@ function quickMark(btn) {
         method: 'POST',
         headers: { 'X-Requested-With': 'XMLHttpRequest' },
         body: fd
-    }).then(function() {
+    }).then(function(resp) {
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        return resp.json();
+    }).then(function(data) {
+        if (!data || !data.ok) throw new Error('Save failed');
         var sel = document.getElementById('sel_' + staffId);
         if (sel) sel.value = status;
         btn.closest('.quick-att-btns').querySelectorAll('.quick-att-btn').forEach(function(b){
             b.classList.toggle('att-active', b.dataset.status === status);
         });
+    }).catch(function() {
+        alert('Could not save attendance. Please refresh and try again.');
     });
 }
 </script>

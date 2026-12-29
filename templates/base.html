@@ -48,6 +48,10 @@
                     <span class="user-role-label">{{ role_label(user.role) }}</span>
                 </div>
             </div>
+            <a class="btn-logout" href="{{ url_for('auth.change_password') }}" title="Change Password">
+                <span class="material-symbols-rounded g-icon-sm">lock_reset</span>
+                <span>Password</span>
+            </a>
             <a class="btn-logout" href="{{ url_for('auth.logout') }}" title="Logout">
                 <span class="material-symbols-rounded g-icon-sm">logout</span>
                 <span>Logout</span>

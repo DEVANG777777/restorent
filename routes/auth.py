@@ -1,7 +1,7 @@
-from flask import Blueprint, current_app, redirect, render_template, request, session, url_for
-from werkzeug.security import check_password_hash
+from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash, generate_password_hash
 from database import get_db
-from helpers import current_user, log_activity
+from helpers import current_user, is_local_request, log_activity, login_required
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -12,6 +12,11 @@ _ROLE_HOME = {
     'chef': 'kitchen.index',
     'cashier': 'cashier.index',
 }
+
+
+def _clear_user_cache():
+    request._sr_user_checked = False
+    request._sr_current_user = None
 
 
 def _set_user_session(user):
@@ -25,6 +30,7 @@ def _set_user_session(user):
         'email': user['email'],
         'role': user['role'],
     }
+    _clear_user_cache()
     log_activity('LOGIN', f"User logged in: {user['name']} ({user['role']})")
 
 
@@ -38,8 +44,7 @@ def index():
 @auth_bp.route('/quick_login/<role>')
 def quick_login(role):
     """Auto-login active account for localhost multi-tab startup without password."""
-    remote = (request.remote_addr or '').strip()
-    if not current_app.config.get('TESTING') and remote not in ('127.0.0.1', '::1', 'localhost'):
+    if not is_local_request():
         return redirect(url_for('auth.login'))
 
     db = get_db()
@@ -63,6 +68,7 @@ def login():
     db = get_db()
     error = ''
     email = ''
+    local_only = is_local_request()
 
     if request.method == 'POST':
         quick_user_id = request.form.get('quick_user_id', '').strip()
@@ -72,25 +78,33 @@ def login():
         try:
             user = None
             if quick_user_id:
-                try:
-                    uid = int(quick_user_id)
-                except ValueError:
-                    uid = 0
-                if uid > 0:
-                    user = db.execute(
-                        'SELECT * FROM users WHERE id = ? AND status = "active" LIMIT 1',
-                        (uid,),
-                    ).fetchone()
+                if local_only:
+                    try:
+                        uid = int(quick_user_id)
+                    except ValueError:
+                        uid = 0
+                    if uid > 0:
+                        user = db.execute(
+                            'SELECT * FROM users WHERE id = ? AND status = "active" LIMIT 1',
+                            (uid,),
+                        ).fetchone()
+                else:
+                    error = 'Quick login is disabled over Wi-Fi. Enter email and password.'
             elif email:
                 candidate = db.execute(
                     'SELECT * FROM users WHERE email = ? AND status = "active" LIMIT 1',
                     (email,),
                 ).fetchone()
-                # Allow passwordless login when password is left blank; verify if entered
-                if candidate and (password == '' or check_password_hash(candidate['password'], password)):
-                    user = candidate
+                if local_only:
+                    # On localhost (Desktop App / start_server.bat), allow blank password or verify if entered
+                    if candidate and (password == '' or check_password_hash(candidate['password'], password)):
+                        user = candidate
+                else:
+                    # On remote LAN/Wi-Fi requests, strictly require verified non-empty password
+                    if candidate and password and check_password_hash(candidate['password'], password):
+                        user = candidate
             else:
-                error = 'Please select an account or enter your email.'
+                error = 'Please select an account or enter your email.' if local_only else 'Please enter email and password.'
 
             if user:
                 _set_user_session(user)
@@ -102,27 +116,60 @@ def login():
         except Exception:
             error = 'Database error. Please restart the server.'
 
-    quick_users = db.execute(
-        """
-        SELECT id, name, email, role
-        FROM users
-        WHERE status = "active"
-        ORDER BY CASE role
-            WHEN 'master_admin' THEN 1
-            WHEN 'manager' THEN 2
-            WHEN 'waiter' THEN 3
-            WHEN 'chef' THEN 4
-            WHEN 'cashier' THEN 5
-            ELSE 6
-        END, name
-        """
-    ).fetchall()
+    quick_users = []
+    if local_only:
+        quick_users = db.execute(
+            """
+            SELECT id, name, email, role
+            FROM users
+            WHERE status = "active"
+            ORDER BY CASE role
+                WHEN 'master_admin' THEN 1
+                WHEN 'manager' THEN 2
+                WHEN 'waiter' THEN 3
+                WHEN 'chef' THEN 4
+                WHEN 'cashier' THEN 5
+                ELSE 6
+            END, name
+            """
+        ).fetchall()
 
-    return render_template('login.html', error=error, email=email, quick_users=quick_users)
+    return render_template('login.html', error=error, email=email, quick_users=quick_users, is_local=local_only)
+
+
+@auth_bp.route('/change_password', methods=['GET', 'POST'])
+@login_required
+def change_password():
+    user = current_user()
+    if request.method == 'POST':
+        current_pw = request.form.get('current_password', '')
+        new_pw = request.form.get('new_password', '')
+        confirm_pw = request.form.get('confirm_password', '')
+
+        db = get_db()
+        row = db.execute('SELECT id, password FROM users WHERE id = ? LIMIT 1', (user['id'],)).fetchone()
+        if not row or not check_password_hash(row['password'], current_pw):
+            flash('Current password is incorrect.', 'error')
+        elif len(new_pw) < 4:
+            flash('New password must be at least 4 characters.', 'error')
+        elif new_pw != confirm_pw:
+            flash('New password and confirmation do not match.', 'error')
+        else:
+            db.execute(
+                'UPDATE users SET password = ? WHERE id = ?',
+                (generate_password_hash(new_pw), user['id']),
+            )
+            db.commit()
+            log_activity('PASSWORD_CHANGED', f"Password updated for {user['name']}")
+            flash('Password updated successfully.', 'success')
+            return redirect(url_for('main.dashboard'))
+
+    return render_template('change_password.html', page_title='Change Password')
 
 
 @auth_bp.route('/logout')
 def logout():
     log_activity('LOGOUT', 'User logged out.')
     session.clear()
+    _clear_user_cache()
     return redirect(url_for('auth.login'))

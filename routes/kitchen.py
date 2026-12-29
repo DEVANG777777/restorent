@@ -21,18 +21,60 @@ def index():
 
         try:
             order = db.execute(
-                'SELECT table_id, status FROM orders WHERE id = ? AND status IN ("pending", "preparing", "served") LIMIT 1',
+                'SELECT id, table_id, status, discount, tax FROM orders WHERE id = ? AND status IN ("pending", "preparing", "served", "bill_pending") LIMIT 1',
                 (order_id,),
             ).fetchone()
             if order:
-                db.execute('UPDATE orders SET status = ? WHERE id = ?', (status, order_id))
-                if status != 'cancelled':
-                    db.execute('UPDATE order_items SET status = ? WHERE order_id = ?', (status, order_id))
-                else:
-                    sync_table_status(order['table_id'])
+                if status == 'preparing':
+                    # Only advance unserved items; preserve items already served!
+                    db.execute(
+                        'UPDATE order_items SET status = "preparing" WHERE order_id = ? AND status = "pending"',
+                        (order_id,),
+                    )
+                    if order['status'] == 'pending':
+                        db.execute('UPDATE orders SET status = "preparing" WHERE id = ?', (order_id,))
+                    msg = 'Order marked as preparing.'
+
+                elif status == 'served':
+                    db.execute(
+                        'UPDATE order_items SET status = "served" WHERE order_id = ? AND status != "served"',
+                        (order_id,),
+                    )
+                    next_order_status = 'bill_pending' if order['status'] == 'bill_pending' else 'served'
+                    db.execute('UPDATE orders SET status = ? WHERE id = ?', (next_order_status, order_id))
+                    msg = 'Order marked as served.'
+
+                else:  # cancelled
+                    served_cnt_row = db.execute(
+                        'SELECT COUNT(*) FROM order_items WHERE order_id = ? AND status = "served"',
+                        (order_id,),
+                    ).fetchone()
+                    served_cnt = int(served_cnt_row[0]) if served_cnt_row else 0
+
+                    if served_cnt == 0:
+                        db.execute('UPDATE orders SET status = "cancelled" WHERE id = ?', (order_id,))
+                        sync_table_status(order['table_id'])
+                        msg = 'Order cancelled.'
+                    else:
+                        # Cancel only unserved add-on items; never erase already served food from bill
+                        db.execute('DELETE FROM order_items WHERE order_id = ? AND status != "served"', (order_id,))
+                        sub_row = db.execute(
+                            'SELECT COALESCE(SUM(line_total), 0) FROM order_items WHERE order_id = ?',
+                            (order_id,),
+                        ).fetchone()
+                        subtotal = round(float(sub_row[0]), 2) if sub_row else 0.0
+                        total = round(max(0.0, subtotal - float(order['discount']) + float(order['tax'])), 2)
+                        kept_status = 'bill_pending' if order['status'] == 'bill_pending' else 'served'
+                        db.execute(
+                            'UPDATE orders SET subtotal = ?, total = ?, status = ? WHERE id = ?',
+                            (subtotal, total, kept_status, order_id),
+                        )
+                        sync_table_status(order['table_id'])
+                        msg = 'Unserved items cancelled; served food kept on bill.'
+
                 db.commit()
-                log_activity('KITCHEN_STATUS', f"Order #{order_id} marked as {status.upper()}")
-                flash('Order status updated.', 'success')
+                log_activity('KITCHEN_STATUS', f"Order #{order_id}: {msg} ({status.upper()})")
+                flash(msg, 'success')
         except Exception:
             db.rollback()
             flash('Unable to update order status.', 'error')
@@ -45,7 +87,16 @@ def index():
         FROM orders
         INNER JOIN restaurant_tables ON restaurant_tables.id = orders.table_id
         INNER JOIN users ON users.id = orders.waiter_id
-        WHERE orders.status IN ("pending", "preparing", "served")
+        WHERE (
+            orders.status IN ("pending", "preparing")
+            OR (
+                orders.status = "bill_pending"
+                AND EXISTS (
+                    SELECT 1 FROM order_items oi
+                    WHERE oi.order_id = orders.id AND oi.status != "served"
+                )
+            )
+        )
         ORDER BY orders.created_at ASC
         """
     ).fetchall()
@@ -128,4 +179,5 @@ def kot():
         items=items,
         order_time=order_time,
         back_url=back_url,
+        page_title=f"KOT {order['order_number']}",
     )

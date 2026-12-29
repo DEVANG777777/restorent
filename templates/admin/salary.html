@@ -45,6 +45,7 @@
                 </div>
             {% endif %}
 
+            {% if not record or record.status != 'paid' %}
             <form class="form-grid" method="post">
                 <input type="hidden" name="action" value="generate">
                 <input type="hidden" name="staff_id" value="{{ row.id }}">
@@ -69,6 +70,11 @@
                     <button class="btn" type="submit">Calculate</button>
                 </div>
             </form>
+            {% else %}
+                <p style="font-size:13px;color:var(--success-ink);font-weight:700;margin:8px 0;">
+                    Paid salary is locked and cannot be modified.
+                </p>
+            {% endif %}
 
             {% if record %}
                 <form method="post" style="margin-top: 10px;" class="actions">

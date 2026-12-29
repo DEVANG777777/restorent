@@ -36,9 +36,53 @@ def verify_csrf():
     return None
 
 
+def is_local_request():
+    """Return True only for direct loopback requests (Desktop App, start_server.bat, localhost)."""
+    forwarded = request.headers.get('X-Forwarded-For', '').strip()
+    if forwarded:
+        return False
+    remote = (request.remote_addr or '').strip()
+    return remote in ('127.0.0.1', '::1', 'localhost')
+
+
 def current_user():
-    """Return the logged-in user dictionary from session or None."""
-    return session.get('user')
+    """Return the active logged-in user dictionary verified against the database, or None."""
+    if getattr(request, '_sr_user_checked', False):
+        return getattr(request, '_sr_current_user', None)
+
+    sess_user = session.get('user')
+    if not sess_user or not sess_user.get('id'):
+        request._sr_user_checked = True
+        request._sr_current_user = None
+        return None
+
+    try:
+        row = get_db().execute(
+            'SELECT id, name, email, role, status FROM users WHERE id = ? LIMIT 1',
+            (int(sess_user['id']),),
+        ).fetchone()
+    except Exception:
+        request._sr_user_checked = True
+        request._sr_current_user = None
+        return None
+
+    if not row or row['status'] != 'active':
+        session.pop('user', None)
+        request._sr_user_checked = True
+        request._sr_current_user = None
+        return None
+
+    fresh = {
+        'id': int(row['id']),
+        'name': row['name'],
+        'email': row['email'],
+        'role': row['role'],
+    }
+    if sess_user != fresh:
+        session['user'] = fresh
+    request._sr_user_checked = True
+    request._sr_current_user = fresh
+    return fresh
 
 
 def login_required(view):

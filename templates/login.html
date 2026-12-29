@@ -33,13 +33,17 @@
             </div>
         </div>
 
-        <p style="margin:10px 0 18px;">Click any account below to login directly (no password required).</p>
+        {% if is_local and quick_users %}
+            <p style="margin:10px 0 18px;">Click any account below to login directly (no password required).</p>
+        {% else %}
+            <p style="margin:10px 0 18px;">Sign in with your staff email and password.</p>
+        {% endif %}
 
         {% if error %}
             <div class="alert alert-error">{{ error }}</div>
         {% endif %}
 
-        {% if quick_users %}
+        {% if is_local and quick_users %}
             {% set role_icons = {
                 'master_admin': 'admin_panel_settings',
                 'manager': 'manage_accounts',
@@ -60,9 +64,9 @@
                     </button>
                 {% endfor %}
             </form>
-        {% endif %}
 
-        <div class="login-divider"><span>OR LOGIN WITH EMAIL</span></div>
+            <div class="login-divider"><span>OR LOGIN WITH EMAIL</span></div>
+        {% endif %}
 
         <form method="post">
             {{ csrf_field()|safe }}
@@ -72,8 +76,8 @@
             </div>
 
             <div style="margin-bottom:16px;">
-                <label for="password">Password <span style="font-weight:500;color:var(--muted);">(Optional)</span></label>
-                <input id="password" type="password" name="password" placeholder="Leave empty to login without password" autocomplete="current-password">
+                <label for="password">Password {% if is_local %}<span style="font-weight:500;color:var(--muted);">(Optional)</span>{% endif %}</label>
+                <input id="password" type="password" name="password" placeholder="{{ 'Leave empty on localhost or enter password' if is_local else 'Enter password' }}" {{ '' if is_local else 'required' }} autocomplete="current-password">
             </div>
 
             <button class="btn" type="submit" style="width: 100%;font-size:15px;min-height:46px;">

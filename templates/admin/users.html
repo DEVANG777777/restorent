@@ -23,22 +23,25 @@
 
         <div>
             <label for="role">Role</label>
-            <select id="role" name="role" required>
-                {% set selected_role = edit_user.role if edit_user else 'manager' %}
-                {% for role in roles %}
-                    <option value="{{ role }}" {{ 'selected' if selected_role == role else '' }}>
-                        {{ role_label(role) }}
-                    </option>
-                {% endfor %}
-            </select>
+            {% if edit_user and edit_user.id == user.id %}
+                <input type="hidden" name="role" value="{{ edit_user.role }}">
+                <input value="{{ role_label(edit_user.role) }} (Locked)" disabled>
+            {% else %}
+                <select id="role" name="role" required>
+                    {% set selected_role = edit_user.role if edit_user else 'manager' %}
+                    {% for role in roles %}
+                        <option value="{{ role }}" {{ 'selected' if selected_role == role else '' }}>
+                            {{ role_label(role) }}
+                        </option>
+                    {% endfor %}
+                </select>
+            {% endif %}
         </div>
 
-        {% if not edit_user %}
-            <div>
-                <label for="password">Password</label>
-                <input id="password" type="password" name="password" required>
-            </div>
-        {% endif %}
+        <div>
+            <label for="password">{{ 'New Password (Optional)' if edit_user else 'Password' }}</label>
+            <input id="password" type="password" name="password" placeholder="{{ 'Leave blank to keep current password' if edit_user else '' }}" {{ '' if edit_user else 'required' }}>
+        </div>
 
         <div style="align-self: end;">
             <button class="btn" type="submit">{{ 'Update User' if edit_user else 'Create User' }}</button>
