@@ -48,6 +48,7 @@
                 <form class="form-grid" method="post" style="margin-top: 14px;">
                     <input type="hidden" name="action" value="bill">
                     <input type="hidden" name="order_id" value="{{ order.id }}">
+                    <input type="hidden" name="expected_total" value="{{ '%.2f'|format(order.effective_total) }}">
 
                     <div>
                         <label>Discount</label>
@@ -68,6 +69,7 @@
                     <form class="actions" method="post" style="margin-top: 10px;">
                         <input type="hidden" name="action" value="pay">
                         <input type="hidden" name="order_id" value="{{ order.id }}">
+                        <input type="hidden" name="expected_total" value="{{ '%.2f'|format(order.effective_total) }}">
                         <select name="payment_mode" style="max-width: 150px;" id="paymode_{{ order.id }}" onchange="toggleChangeCalc({{ order.id }})">
                             <option value="cash">Cash</option>
                             <option value="upi">UPI</option>

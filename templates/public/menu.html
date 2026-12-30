@@ -49,12 +49,19 @@
             {% if not menu %}
                 <p class="empty-state">Menu is not available right now.</p>
             {% else %}
-                {% if table %}
+                {% if table and qr_valid %}
+                {% if bill_locked %}
+                    <div class="error-box" style="margin-bottom:16px;">
+                        <span class="material-symbols-rounded g-icon-sm" style="margin-right:4px;">receipt_long</span>
+                        Bill is already generated for Table {{ table.table_number }}. Please ask a waiter to add more items.
+                    </div>
+                {% endif %}
                 <!-- Feature 10: Self-order form -->
-                <form method="post">
+                <form method="post" onsubmit="var b=this.querySelector('button[type=submit]');if(b){if(b.disabled)return false;b.disabled=true;b.textContent='Placing Order...';}">
                     {{ csrf_field()|safe }}
                     <input type="hidden" name="action" value="self_order">
                     <input type="hidden" name="order_nonce" value="{{ qr_nonce }}">
+                    {% if sig %}<input type="hidden" name="sig" value="{{ sig }}">{% endif %}
 
                     <!-- Filter bar -->
                     <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
@@ -113,7 +120,7 @@
                     <label for="qr_notes" style="margin-top:14px;">Special Note</label>
                     <textarea id="qr_notes" name="notes" placeholder="Less spicy, no onion..."></textarea>
 
-                    <button class="btn" type="submit" style="margin-top:14px;width:100%;font-size:16px;">
+                    <button class="btn" type="submit" style="margin-top:14px;width:100%;font-size:16px;" {{ 'disabled' if bill_locked else '' }}>
                         <span class="material-symbols-rounded g-icon-sm">shopping_cart</span> Place Order
                     </button>
                 </form>

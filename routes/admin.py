@@ -16,6 +16,7 @@ from helpers import (
     last_day_of_month,
     login_required,
     role_required,
+    sign_qr_table,
 )
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
@@ -39,6 +40,8 @@ def users():
 
                 if not name or not email or not password or role not in roles:
                     flash('Please fill all user details correctly.', 'error')
+                elif len(password) < 6:
+                    flash('Password must be at least 6 characters.', 'error')
                 else:
                     db.execute(
                         'INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)',
@@ -58,8 +61,8 @@ def users():
                     flash('Please fill all user details correctly.', 'error')
                 elif current_user()['id'] == user_id and role != current_user()['role']:
                     flash('You cannot change your own role.', 'error')
-                elif new_password and len(new_password) < 4:
-                    flash('Password must be at least 4 characters.', 'error')
+                elif len(new_password) > 0 and len(new_password) < 6:
+                    flash('Password must be at least 6 characters.', 'error')
                 else:
                     existing_target = db.execute('SELECT role, status FROM users WHERE id = ? LIMIT 1', (user_id,)).fetchone()
                     other_admins = count_rows(
@@ -156,12 +159,19 @@ def tables():
                 status = request.form.get('status', 'free')
                 if status not in ('free', 'occupied', 'bill_pending'):
                     status = 'free'
-                db.execute(
-                    'UPDATE restaurant_tables SET capacity = ?, status = ? WHERE id = ?',
-                    (capacity, status, table_id),
+                active_cnt = count_rows(
+                    'SELECT COUNT(*) FROM orders WHERE table_id = ? AND status IN ("pending", "preparing", "served", "bill_pending")',
+                    (table_id,),
                 )
-                db.commit()
-                flash('Table updated.', 'success')
+                if status == 'free' and active_cnt > 0:
+                    flash('Cannot mark table as Free while active orders exist.', 'error')
+                else:
+                    db.execute(
+                        'UPDATE restaurant_tables SET capacity = ?, status = ? WHERE id = ?',
+                        (capacity, status, table_id),
+                    )
+                    db.commit()
+                    flash('Table updated.', 'success')
         except Exception:
             db.rollback()
             flash('Unable to save table. Table number may already exist.', 'error')
@@ -244,6 +254,22 @@ def menu():
                 db.execute('UPDATE menu_items SET is_veg = ? WHERE id = ?', (is_veg, item_id))
                 db.commit()
                 flash('Item dietary type updated.', 'success')
+
+            elif action == 'item_update':
+                item_id = int(request.form.get('item_id', 0) or 0)
+                category_id = int(request.form.get('category_id', 0) or 0)
+                item_name = request.form.get('item_name', '').strip()
+                price = float(request.form.get('price', 0) or 0)
+                is_veg = 1 if str(request.form.get('is_veg', '1')) == '1' else 0
+                if item_id <= 0 or category_id <= 0 or not item_name or price <= 0:
+                    flash('Please enter valid menu item details.', 'error')
+                else:
+                    db.execute(
+                        'UPDATE menu_items SET category_id = ?, item_name = ?, price = ?, is_veg = ? WHERE id = ?',
+                        (category_id, item_name, price, is_veg, item_id),
+                    )
+                    db.commit()
+                    flash('Menu item updated.', 'success')
         except Exception:
             db.rollback()
             flash('Unable to save menu details.', 'error')
@@ -251,12 +277,19 @@ def menu():
         return redirect(url_for('admin.menu'))
 
     edit_category = None
+    edit_item = None
     try:
         edit_category_id = int(request.args.get('edit_category_id', 0) or 0)
     except ValueError:
         edit_category_id = 0
+    try:
+        edit_item_id = int(request.args.get('edit_item_id', 0) or 0)
+    except ValueError:
+        edit_item_id = 0
     if edit_category_id > 0:
         edit_category = db.execute('SELECT * FROM categories WHERE id = ? LIMIT 1', (edit_category_id,)).fetchone()
+    if edit_item_id > 0:
+        edit_item = db.execute('SELECT * FROM menu_items WHERE id = ? LIMIT 1', (edit_item_id,)).fetchone()
 
     categories = db.execute('SELECT * FROM categories ORDER BY name').fetchall()
     items = db.execute(
@@ -272,6 +305,7 @@ def menu():
         'admin/menu.html',
         page_title='Menu Management',
         edit_category=edit_category,
+        edit_item=edit_item,
         categories=categories,
         items=items,
     )
@@ -305,6 +339,28 @@ def staff():
                     db.commit()
                     flash('Staff member added.', 'success')
 
+            elif action == 'update':
+                staff_id = int(request.form.get('staff_id', 0) or 0)
+                full_name = request.form.get('full_name', '').strip()
+                role = request.form.get('role', '').strip()
+                phone = request.form.get('phone', '').strip()
+                joining_date = request.form.get('joining_date') or date.today().isoformat()
+                basic_salary = float(request.form.get('basic_salary', 0) or 0)
+
+                if staff_id <= 0 or not full_name or not role or basic_salary < 0:
+                    flash('Please enter valid staff details.', 'error')
+                else:
+                    db.execute(
+                        """
+                        UPDATE staff
+                        SET full_name = ?, role = ?, phone = ?, joining_date = ?, basic_salary = ?
+                        WHERE id = ?
+                        """,
+                        (full_name, role, phone, joining_date, basic_salary, staff_id),
+                    )
+                    db.commit()
+                    flash('Staff details updated.', 'success')
+
             elif action == 'status':
                 staff_id = int(request.form.get('staff_id', 0) or 0)
                 status = 'active' if request.form.get('status') == 'active' else 'inactive'
@@ -317,11 +373,20 @@ def staff():
 
         return redirect(url_for('admin.staff'))
 
+    edit_staff = None
+    try:
+        edit_staff_id = int(request.args.get('edit_id', 0) or 0)
+    except ValueError:
+        edit_staff_id = 0
+    if edit_staff_id > 0:
+        edit_staff = db.execute('SELECT * FROM staff WHERE id = ? LIMIT 1', (edit_staff_id,)).fetchone()
+
     staff_list = db.execute('SELECT * FROM staff ORDER BY status, full_name').fetchall()
     return render_template(
         'admin/staff.html',
         page_title='Staff Management',
         staff=staff_list,
+        edit_staff=edit_staff,
         today=date.today().isoformat(),
     )
 
@@ -331,10 +396,22 @@ def staff():
 @role_required('master_admin', 'manager')
 def attendance():
     db = get_db()
-    att_date = request.args.get('date') or date.today().isoformat()
+    raw_get_date = (request.args.get('date') or '').strip()
+    try:
+        att_date = datetime.strptime(raw_get_date, '%Y-%m-%d').strftime('%Y-%m-%d') if raw_get_date else date.today().isoformat()
+    except ValueError:
+        att_date = date.today().isoformat()
+        flash('Invalid date format. Showing today.', 'error')
 
     if request.method == 'POST':
-        att_date = request.form.get('attendance_date') or date.today().isoformat()
+        raw_post_date = (request.form.get('attendance_date') or '').strip()
+        try:
+            att_date = datetime.strptime(raw_post_date, '%Y-%m-%d').strftime('%Y-%m-%d')
+        except ValueError:
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({'ok': False, 'msg': 'Invalid attendance date.'}), 400
+            flash('Invalid attendance date.', 'error')
+            return redirect(url_for('admin.attendance'))
         statuses = {}
         overtimes = {}
 
@@ -407,6 +484,7 @@ def _salary_summary(staff_id, month_str):
     row = get_db().execute(
         """
         SELECT
+            COUNT(*) AS marked_days,
             COALESCE(SUM(CASE
                 WHEN status = "present" THEN 1
                 WHEN status = "half_day" THEN 0.5
@@ -425,6 +503,7 @@ def _salary_summary(staff_id, month_str):
         (staff_id, start, end),
     ).fetchone()
     return {
+        'marked_days': int(row['marked_days']) if row else 0,
         'present_days': float(row['present_days']) if row else 0.0,
         'leave_days': float(row['leave_days']) if row else 0.0,
         'overtime_hours': float(row['overtime_hours']) if row else 0.0,
@@ -464,13 +543,13 @@ def salary():
                     return redirect(url_for('admin.salary', month=month))
 
                 summary = _salary_summary(staff_id, month)
-                basic_salary = float(staff_row['basic_salary'])
+                monthly_basic = float(staff_row['basic_salary'])
                 present_days = summary['present_days']
                 leave_days = summary['leave_days']
                 overtime_amount = round(summary['overtime_hours'] * 50, 2)
-                leave_deduction = round((basic_salary / 26) * leave_days, 2)
-                deductions = round(leave_deduction + extra_deductions, 2)
-                net_salary = round(max(0.0, basic_salary + overtime_amount + bonus - advance - deductions), 2)
+                earned_basic = round((monthly_basic / 26.0) * min(26.0, present_days), 2) if summary['marked_days'] > 0 else 0.0
+                deductions = round(extra_deductions, 2)
+                net_salary = round(max(0.0, earned_basic + overtime_amount + bonus - advance - deductions), 2)
 
                 db.execute(
                     """
@@ -493,7 +572,7 @@ def salary():
                     (
                         staff_id,
                         month_start,
-                        basic_salary,
+                        earned_basic,
                         present_days,
                         leave_days,
                         overtime_amount,
@@ -504,7 +583,10 @@ def salary():
                     ),
                 )
                 db.commit()
-                flash('Salary calculated.', 'success')
+                if summary['marked_days'] == 0:
+                    flash('No attendance marked this month; earned basic pay is Rs. 0.00.', 'success')
+                else:
+                    flash('Salary calculated.', 'success')
 
             elif action == 'paid':
                 staff_id = int(request.form.get('staff_id', 0) or 0)
@@ -524,8 +606,18 @@ def salary():
 
         return redirect(url_for('admin.salary', month=month))
 
-    staff_list = db.execute('SELECT * FROM staff WHERE status = "active" ORDER BY full_name').fetchall()
     month_start = first_day_of_month(month)
+    month_end = last_day_of_month(month_start)
+    staff_list = db.execute(
+        """
+        SELECT * FROM staff
+        WHERE status = "active"
+           OR id IN (SELECT staff_id FROM salary_records WHERE salary_month = ?)
+           OR id IN (SELECT staff_id FROM attendance WHERE attendance_date BETWEEN ? AND ?)
+        ORDER BY status, full_name
+        """,
+        (month_start, month_start, month_end),
+    ).fetchall()
     staff_cards = []
     for row in staff_list:
         summary = _salary_summary(row['id'], month)
@@ -533,10 +625,12 @@ def salary():
             'SELECT * FROM salary_records WHERE staff_id = ? AND salary_month = ? LIMIT 1',
             (row['id'], month_start),
         ).fetchone()
+        extra_deduction = round(float(record['deductions']), 2) if record else 0.0
         staff_cards.append({
             'row': row,
             'summary': summary,
             'record': record,
+            'extra_deduction': extra_deduction,
         })
 
     return render_template('admin/salary.html', page_title='Salary Management', month=month, staff_cards=staff_cards)
@@ -573,7 +667,8 @@ def qr_menu():
     host_override = request.args.get('host', '').strip() or None
     qr_cards = []
     for t in tables_rows:
-        menu_url = f"{base_url}/public/menu?table_id={t['id']}"
+        sig = sign_qr_table(t['id'])
+        menu_url = f"{base_url}/public/menu?table_id={t['id']}&sig={sig}"
         qr_img_url = url_for('admin.qr_code', table_id=t['id'], host=host_override)
         qr_cards.append({
             'id': t['id'],
@@ -597,7 +692,8 @@ def qr_menu():
 @role_required('master_admin', 'manager', 'waiter')
 def qr_code(table_id):
     base_url = _qr_base_url()
-    menu_url = f"{base_url}/public/menu?table_id={table_id}"
+    sig = sign_qr_table(table_id)
+    menu_url = f"{base_url}/public/menu?table_id={table_id}&sig={sig}"
     qr = qrcode.QRCode(version=1, box_size=6, border=2)
     qr.add_data(menu_url)
     qr.make(fit=True)
@@ -687,15 +783,27 @@ def activity_log():
             'ip_address': r['ip_address'],
         })
 
-    pagination_links = []
-    for p in range(1, total_pages + 1):
+    def _page_url(p_num):
         q = urlencode({
             'action': filter_action,
             'user': filter_user,
             'date': filter_date,
-            'page': p,
+            'page': p_num,
         })
-        pagination_links.append({'page': p, 'url': url_for('admin.activity_log') + '?' + q})
+        return url_for('admin.activity_log') + '?' + q
+
+    pagination_links = []
+    if total_pages > 1:
+        visible_pages = sorted(
+            {1, total_pages}
+            | set(range(max(1, page - 2), min(total_pages, page + 2) + 1))
+        )
+        prev_p = None
+        for p in visible_pages:
+            if prev_p is not None and p - prev_p > 1:
+                pagination_links.append({'page': None, 'ellipsis': True, 'url': ''})
+            pagination_links.append({'page': p, 'ellipsis': False, 'url': _page_url(p)})
+            prev_p = p
 
     return render_template(
         'admin/activity_log.html',
@@ -709,4 +817,6 @@ def activity_log():
         logs=logs,
         actions=actions,
         pagination_links=pagination_links,
+        prev_url=_page_url(page - 1) if page > 1 else '',
+        next_url=_page_url(page + 1) if page < total_pages else '',
     )

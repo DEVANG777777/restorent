@@ -49,18 +49,32 @@
                                             {{ order_status_label(item.status) }}
                                         </span>
                                     </td>
-                                    <!-- Feature 6: Per-item tick -->
+                                    <!-- Feature 6: Per-item tick + Single item cancel -->
                                     <td>
-                                        {% if item.status != 'served' %}
-                                            <button class="item-tick-btn {{ 'preparing' if item.status == 'preparing' else '' }}"
-                                                    type="button"
-                                                    onclick="tickItem({{ item.id }}, this)"
-                                                    title="Mark Ready">
-                                                <span class="material-symbols-rounded g-icon-lg">{{ 'check_box' if item.status == 'preparing' else 'check_box_outline_blank' }}</span>
-                                            </button>
-                                        {% else %}
-                                            <span class="material-symbols-rounded g-icon-lg" style="color:var(--success);">task_alt</span>
-                                        {% endif %}
+                                        <div style="display:inline-flex;align-items:center;gap:4px;">
+                                            {% if item.status != 'served' %}
+                                                <button class="item-tick-btn {{ 'preparing' if item.status == 'preparing' else '' }}"
+                                                        type="button"
+                                                        onclick="tickItem({{ item.id }}, this)"
+                                                        title="Mark Ready">
+                                                    <span class="material-symbols-rounded g-icon-lg">{{ 'check_box' if item.status == 'preparing' else 'check_box_outline_blank' }}</span>
+                                                </button>
+                                                {% if order.status != 'paid' %}
+                                                    <form method="post" style="display:inline;">
+                                                        <input type="hidden" name="order_id" value="{{ order.id }}">
+                                                        <input type="hidden" name="item_id" value="{{ item.id }}">
+                                                        <button type="submit" name="status" value="cancel_item"
+                                                                class="item-tick-btn"
+                                                                title="Cancel this unserved item"
+                                                                data-confirm="Cancel {{ item.item_name }}?">
+                                                            <span class="material-symbols-rounded g-icon-sm" style="color:var(--danger);">close</span>
+                                                        </button>
+                                                    </form>
+                                                {% endif %}
+                                            {% else %}
+                                                <span class="material-symbols-rounded g-icon-lg" style="color:var(--success);">task_alt</span>
+                                            {% endif %}
+                                        </div>
                                     </td>
                                 </tr>
                             {% endfor %}
@@ -76,7 +90,9 @@
                     <input type="hidden" name="order_id" value="{{ order.id }}">
                     <button class="btn btn-accent" name="status" value="preparing" type="submit">Preparing</button>
                     <button class="btn" name="status" value="served" type="submit">Served</button>
-                    <button class="btn btn-danger" name="status" value="cancelled" type="submit" data-confirm="Cancel this order?">Cancel</button>
+                    {% if order.status != 'paid' %}
+                        <button class="btn btn-danger" name="status" value="cancelled" type="submit" data-confirm="Cancel unserved items / order?">Cancel</button>
+                    {% endif %}
                     <a class="btn btn-light" href="{{ url_for('kitchen.kot', order_id=order.id) }}" target="_blank">Print KOT</a>
                 </form>
             </div>
@@ -114,8 +130,9 @@ function tickItem(itemId, btn) {
                 badge.textContent = nextStatus === 'served' ? 'Served' : 'Preparing';
                 badge.className   = 'badge ' + (nextStatus === 'served' ? 'badge-success' : 'badge-warning');
             }
-        });
-}
+            if (data.order_status === 'served') {
+                location.reload();
+            }
 
 /* Auto-refresh */
 var refreshTimer = setTimeout(function() { location.reload(); }, 30000);

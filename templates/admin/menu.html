@@ -23,16 +23,19 @@
     </div>
 
     <div class="card">
-        <h2>Add Menu Item</h2>
+        <h2>{{ 'Edit Menu Item' if edit_item else 'Add Menu Item' }}</h2>
         <form class="form-grid" method="post">
-            <input type="hidden" name="action" value="item">
+            <input type="hidden" name="action" value="{{ 'item_update' if edit_item else 'item' }}">
+            {% if edit_item %}
+                <input type="hidden" name="item_id" value="{{ edit_item.id }}">
+            {% endif %}
 
             <div>
                 <label for="category_id">Category</label>
                 <select id="category_id" name="category_id" required>
                     {% for category in categories %}
-                        {% if category.status == 'active' %}
-                            <option value="{{ category.id }}">{{ category.name }}</option>
+                        {% if category.status == 'active' or (edit_item and edit_item.category_id == category.id) %}
+                            <option value="{{ category.id }}" {{ 'selected' if edit_item and edit_item.category_id == category.id else '' }}>{{ category.name }}</option>
                         {% endif %}
                     {% endfor %}
                 </select>
@@ -40,24 +43,28 @@
 
             <div>
                 <label for="item_name">Item Name</label>
-                <input id="item_name" name="item_name" required>
+                <input id="item_name" name="item_name" value="{{ edit_item.item_name if edit_item else '' }}" required>
             </div>
 
             <div>
                 <label for="price">Price</label>
-                <input id="price" type="number" step="0.01" min="1" name="price" required>
+                <input id="price" type="number" step="0.01" min="1" name="price" value="{{ edit_item.price if edit_item else '' }}" required>
             </div>
 
             <div>
                 <label for="is_veg">Type</label>
+                {% set sel_veg = edit_item.is_veg if edit_item else 1 %}
                 <select id="is_veg" name="is_veg">
-                    <option value="1" selected>Veg</option>
-                    <option value="0">Non-Veg</option>
+                    <option value="1" {{ 'selected' if sel_veg == 1 else '' }}>Veg</option>
+                    <option value="0" {{ 'selected' if sel_veg == 0 else '' }}>Non-Veg</option>
                 </select>
             </div>
 
-            <div style="align-self: end;">
-                <button class="btn" type="submit">Add Item</button>
+            <div style="align-self: end;" class="actions">
+                <button class="btn" type="submit">{{ 'Update Item' if edit_item else 'Add Item' }}</button>
+                {% if edit_item %}
+                    <a class="btn btn-light" href="{{ url_for('admin.menu') }}">Cancel</a>
+                {% endif %}
             </div>
         </form>
     </div>
@@ -140,6 +147,7 @@
                             </td>
                             <td>
                                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                    <a class="btn btn-sm" href="{{ url_for('admin.menu', edit_item_id=item.id) }}">Edit</a>
                                     <form method="post">
                                         <input type="hidden" name="action" value="item_veg">
                                         <input type="hidden" name="item_id" value="{{ item.id }}">

@@ -39,8 +39,8 @@
         </div>
 
         <div>
-            <label for="password">{{ 'New Password (Optional)' if edit_user else 'Password' }}</label>
-            <input id="password" type="password" name="password" placeholder="{{ 'Leave blank to keep current password' if edit_user else '' }}" {{ '' if edit_user else 'required' }}>
+            <label for="password">{{ 'New Password (Optional, min 6 chars)' if edit_user else 'Password (min 6 chars)' }}</label>
+            <input id="password" type="password" name="password" minlength="6" placeholder="{{ 'Leave blank to keep current password' if edit_user else '' }}" {{ '' if edit_user else 'required' }}>
         </div>
 
         <div style="align-self: end;">

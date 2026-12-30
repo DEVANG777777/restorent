@@ -52,6 +52,7 @@
             <input type="hidden" name="action" value="pay_split">
             <input type="hidden" name="order_id" value="{{ order_id }}">
             <input type="hidden" name="parts" value="{{ parts }}">
+            <input type="hidden" name="expected_total" value="{{ '%.2f'|format(total) }}">
 
             <div class="menu-list">
                 {% for part, amount in split_amounts.items() %}

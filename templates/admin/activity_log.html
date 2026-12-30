@@ -92,12 +92,22 @@
     <!-- Pagination -->
     {% if total_pages > 1 %}
     <div class="activity-pagination">
+        {% if prev_url %}
+            <a href="{{ prev_url }}" class="page-btn">&lsaquo; Prev</a>
+        {% endif %}
         {% for link in pagination_links %}
-            <a href="{{ link.url }}"
-               class="page-btn {{ 'active' if link.page == page else '' }}">
-                {{ link.page }}
-            </a>
+            {% if link.ellipsis %}
+                <span class="page-btn" style="cursor:default;opacity:0.6;">&hellip;</span>
+            {% else %}
+                <a href="{{ link.url }}"
+                   class="page-btn {{ 'active' if link.page == page else '' }}">
+                    {{ link.page }}
+                </a>
+            {% endif %}
         {% endfor %}
+        {% if next_url %}
+            <a href="{{ next_url }}" class="page-btn">Next &rsaquo;</a>
+        {% endif %}
     </div>
     {% endif %}
     {% endif %}

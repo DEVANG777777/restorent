@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 from flask import Blueprint, flash, render_template, request
 from database import get_db
-from helpers import count_rows, login_required, role_required
+from helpers import can_access, count_rows, login_required, role_required
 
 main_bp = Blueprint('main', __name__)
 
@@ -25,34 +25,36 @@ def dashboard():
         stats['active_orders'] = count_rows(
             'SELECT COUNT(*) FROM orders WHERE status IN ("pending", "preparing", "served", "bill_pending")'
         )
-        today_sales_row = db.execute(
-            'SELECT COALESCE(SUM(amount), 0) FROM payments WHERE DATE(paid_at) = ?',
-            (today_str,),
-        ).fetchone()
-        stats['today_sales'] = float(today_sales_row[0]) if today_sales_row else 0.0
+        if can_access(['master_admin', 'manager', 'cashier']):
+            today_sales_row = db.execute(
+                'SELECT COALESCE(SUM(amount), 0) FROM payments WHERE DATE(paid_at) = ?',
+                (today_str,),
+            ).fetchone()
+            stats['today_sales'] = float(today_sales_row[0]) if today_sales_row else 0.0
+            stats['paid_orders'] = count_rows(
+                'SELECT COUNT(DISTINCT order_id) FROM payments WHERE DATE(paid_at) = ?',
+                (today_str,),
+            )
         stats['staff'] = count_rows('SELECT COUNT(*) FROM staff WHERE status = "active"')
-        stats['paid_orders'] = count_rows(
-            'SELECT COUNT(DISTINCT order_id) FROM payments WHERE DATE(paid_at) = ?',
-            (today_str,),
-        )
+        if can_access(['master_admin', 'manager', 'cashier']):
 
-        start_date = (date.today() - timedelta(days=6)).isoformat()
-        rev_rows = db.execute(
-            """
-            SELECT DATE(paid_at) AS day, COALESCE(SUM(amount), 0) AS total
-            FROM payments
-            WHERE DATE(paid_at) >= ?
-            GROUP BY DATE(paid_at)
-            ORDER BY day ASC
-            """,
-            (start_date,),
-        ).fetchall()
-        rev_map = {r['day']: float(r['total']) for r in rev_rows}
+            start_date = (date.today() - timedelta(days=6)).isoformat()
+            rev_rows = db.execute(
+                """
+                SELECT DATE(paid_at) AS day, COALESCE(SUM(amount), 0) AS total
+                FROM payments
+                WHERE DATE(paid_at) >= ?
+                GROUP BY DATE(paid_at)
+                ORDER BY day ASC
+                """,
+                (start_date,),
+            ).fetchall()
+            rev_map = {r['day']: float(r['total']) for r in rev_rows}
 
-        for i in range(6, -1, -1):
-            d_obj = date.today() - timedelta(days=i)
-            d_str = d_obj.isoformat()
-            week_revenue.append({'day': d_obj.strftime('%a'), 'total': rev_map.get(d_str, 0.0)})
+            for i in range(6, -1, -1):
+                d_obj = date.today() - timedelta(days=i)
+                d_str = d_obj.isoformat()
+                week_revenue.append({'day': d_obj.strftime('%a'), 'total': rev_map.get(d_str, 0.0)})
     except Exception:
         flash('Database error while loading dashboard.', 'error')
 
@@ -129,18 +131,32 @@ def reports():
 
     waiter_reports = db.execute(
         """
-        SELECT users.name, COUNT(orders.id) AS order_count, COALESCE(SUM(orders.total), 0) AS sales
+        SELECT users.name,
+            COUNT(CASE WHEN orders.status = "paid" THEN orders.id END) AS order_count,
+            COALESCE(SUM(CASE WHEN orders.status = "paid" THEN orders.total ELSE 0 END), 0) AS sales
         FROM users
         LEFT JOIN orders
             ON orders.waiter_id = users.id
             AND DATE(orders.created_at) = ?
-            AND orders.status != "cancelled"
+            AND orders.order_number NOT LIKE 'QR-%'
         WHERE users.role = "waiter"
         GROUP BY users.id, users.name
-        ORDER BY order_count DESC
+        ORDER BY sales DESC, order_count DESC
         """,
         (report_date,),
     ).fetchall()
+
+    qr_report = db.execute(
+        """
+        SELECT
+            COUNT(CASE WHEN status = "paid" THEN id END) AS order_count,
+            COALESCE(SUM(CASE WHEN status = "paid" THEN total ELSE 0 END), 0) AS sales
+        FROM orders
+        WHERE DATE(created_at) = ?
+        AND order_number LIKE 'QR-%'
+        """,
+        (report_date,),
+    ).fetchone()
 
     return render_template(
         'reports.html',
@@ -151,4 +167,5 @@ def reports():
         active_orders=active_orders,
         top_items=top_items,
         waiter_reports=waiter_reports,
+        qr_report=qr_report,
     )

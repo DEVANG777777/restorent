@@ -1,10 +1,13 @@
 import calendar
+import hashlib
 import hmac
 import secrets
 import socket
+import threading
+import time
 from datetime import datetime
 from functools import wraps
-from flask import flash, jsonify, redirect, request, session, url_for
+from flask import current_app, flash, jsonify, redirect, request, session, url_for
 from markupsafe import Markup, escape
 from database import get_db
 
@@ -299,3 +302,71 @@ def get_lan_ip():
     except Exception:
         pass
     return None
+
+
+def sign_qr_table(table_id):
+    """Return a short HMAC signature binding QR menu URLs to a specific table ID."""
+    secret = str(current_app.config.get('SECRET_KEY') or '').encode('utf-8')
+    msg = f'qr-table:{int(table_id)}'.encode('utf-8')
+    return hmac.new(secret, msg, hashlib.sha256).hexdigest()[:16]
+
+
+def verify_qr_table(table_id, sig):
+    """Verify QR table HMAC signature safely in constant time."""
+    if not sig or int(table_id or 0) <= 0:
+        return False
+    expected = sign_qr_table(table_id)
+    return hmac.compare_digest(expected, str(sig).strip())
+
+
+def consume_request_nonce(nonce):
+    """Atomically claim a form submission nonce in SQLite to stop double submits."""
+    if not nonce or len(nonce) < 8:
+        return False
+    db = get_db()
+    # Clean nonces older than 1 day opportunistically
+    db.execute("DELETE FROM request_nonces WHERE created_at < datetime('now', 'localtime', '-1 day')")
+    cur = db.execute('INSERT OR IGNORE INTO request_nonces (nonce) VALUES (?)', (str(nonce),))
+    return cur.rowcount == 1
+
+
+def append_order_note(existing_note, new_note):
+    """Append a new order note without erasing earlier instructions."""
+    old_clean = (existing_note or '').strip()
+    new_clean = (new_note or '').strip()
+    if not new_clean:
+        return old_clean
+    if not old_clean:
+        return new_clean
+    if new_clean.lower() in [part.strip().lower() for part in old_clean.split('|')]:
+        return old_clean
+    return f'{old_clean} | {new_clean}'
+
+
+_LOGIN_LOCK = threading.Lock()
+_LOGIN_FAILURES = {}
+
+
+def check_login_rate_limit(key, max_attempts=5, window_sec=300):
+    """Return (allowed, retry_seconds) for login throttling per (IP, email)."""
+    now = time.time()
+    with _LOGIN_LOCK:
+        stamps = [ts for ts in _LOGIN_FAILURES.get(key, []) if now - ts < window_sec]
+        _LOGIN_FAILURES[key] = stamps
+        if len(stamps) >= max_attempts:
+            retry = int(max(1, window_sec - (now - stamps[0])))
+            return False, retry
+        return True, 0
+
+
+def record_login_failure(key, window_sec=300):
+    now = time.time()
+    with _LOGIN_LOCK:
+        stamps = [ts for ts in _LOGIN_FAILURES.get(key, []) if now - ts < window_sec]
+        stamps.append(now)
+        _LOGIN_FAILURES[key] = stamps
+
+
+def clear_login_failures(key):
+    with _LOGIN_LOCK:
+        _LOGIN_FAILURES.pop(key, None)

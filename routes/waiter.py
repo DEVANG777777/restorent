@@ -2,7 +2,18 @@ import secrets
 from datetime import datetime
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from database import get_db
-from helpers import current_user, log_activity, login_required, order_payable_total, parse_ts, role_required, sync_table_status
+from helpers import (
+    append_order_note,
+    consume_request_nonce,
+    current_user,
+    log_activity,
+    login_required,
+    order_payable_total,
+    parse_ts,
+    role_required,
+    sign_qr_table,
+    sync_table_status,
+)
 
 waiter_bp = Blueprint('waiter', __name__, url_prefix='/waiter')
 
@@ -65,6 +76,11 @@ def order():
     page_title = f"Table {table['table_number']} Order"
 
     if request.method == 'POST':
+        order_nonce = request.form.get('order_nonce', '').strip()
+        if order_nonce and not consume_request_nonce(order_nonce):
+            flash('Duplicate order submission ignored.', 'error')
+            return redirect(url_for('waiter.order', table_id=table_id))
+
         notes = request.form.get('notes', '').strip()
         selected = {}
         for key, val in request.form.items():
@@ -95,8 +111,12 @@ def order():
                 tuple(selected.keys()),
             ).fetchall()
 
-            if not menu_items:
-                raise RuntimeError('Selected menu items are not available.')
+            if len(menu_items) != len(selected):
+                found_ids = {int(m['id']) for m in menu_items}
+                missing_ids = [str(mid) for mid in selected if mid not in found_ids]
+                db.rollback()
+                flash(f"Some selected items are no longer available (IDs: {', '.join(missing_ids)}). Please refresh menu.", 'error')
+                return redirect(url_for('waiter.order', table_id=table_id))
 
             existing_order = db.execute(
                 """
@@ -114,6 +134,7 @@ def order():
                 existing_discount = float(existing_order['discount'])
                 existing_tax = float(existing_order['tax'])
                 next_status = 'bill_pending' if existing_order['status'] == 'bill_pending' else 'pending'
+                merged_notes = append_order_note(existing_order['notes'], notes)
             else:
                 order_number = 'ORD' + datetime.now().strftime('%y%m%d%H%M%S') + str(secrets.randbelow(900) + 100)
                 cur = db.execute(
@@ -124,6 +145,7 @@ def order():
                 existing_discount = 0.0
                 existing_tax = 0.0
                 next_status = 'pending'
+                merged_notes = notes
 
             for menu_item in menu_items:
                 qty = selected[int(menu_item['id'])]
@@ -146,10 +168,10 @@ def order():
             db.execute(
                 """
                 UPDATE orders
-                SET subtotal = ?, total = ?, status = ?, notes = COALESCE(NULLIF(?, ""), notes)
+                SET subtotal = ?, total = ?, status = ?, notes = ?
                 WHERE id = ?
                 """,
-                (subtotal, total, next_status, notes, order_id),
+                (subtotal, total, next_status, merged_notes, order_id),
             )
             sync_table_status(table_id)
             db.commit()
@@ -199,4 +221,6 @@ def order():
         active_order=active_order,
         order_items=order_items,
         menu=menu,
+        order_nonce=secrets.token_hex(12),
+        qr_sig=sign_qr_table(table_id),
     )

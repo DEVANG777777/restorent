@@ -6,8 +6,9 @@
 <section class="grid grid-2">
     <div class="card">
         <h2>Add Items</h2>
-        <form method="post">
+        <form method="post" onsubmit="var b=this.querySelector('button[type=submit]');if(b){if(b.disabled)return false;b.disabled=true;b.textContent='Sending...';}">
             <input type="hidden" name="table_id" value="{{ table_id }}">
+            <input type="hidden" name="order_nonce" value="{{ order_nonce }}">
 
             <div class="menu-filter-bar">
                 <div class="search-input-wrap">
@@ -65,7 +66,7 @@
 
             <button class="btn" type="submit" style="margin-top: 14px;">Send Order</button>
             <a class="btn btn-light" href="{{ url_for('waiter.index') }}" style="margin-top: 14px;">Back</a>
-            <a class="btn btn-light" href="{{ url_for('public.menu', table_id=table_id) }}" target="_blank" style="margin-top: 14px;">QR Menu Preview</a>
+            <a class="btn btn-light" href="{{ url_for('public.menu', table_id=table_id, sig=qr_sig) }}" target="_blank" style="margin-top: 14px;">QR Menu Preview</a>
         </form>
     </div>
 

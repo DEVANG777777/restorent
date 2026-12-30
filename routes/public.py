@@ -1,8 +1,14 @@
-import hmac
 import secrets
-from flask import Blueprint, redirect, render_template, request, session, url_for
+from flask import Blueprint, redirect, render_template, request, url_for
 from database import get_db
-from helpers import log_activity, sync_table_status
+from helpers import (
+    append_order_note,
+    consume_request_nonce,
+    is_local_request,
+    log_activity,
+    sync_table_status,
+    verify_qr_table,
+)
 
 public_bp = Blueprint('public', __name__, url_prefix='/public')
 
@@ -17,6 +23,7 @@ def menu():
     except ValueError:
         table_id = 0
     table_param = (request.args.get('table') or request.args.get('table_number') or '').strip()
+    sig = (request.args.get('sig') or request.form.get('sig') or '').strip()
 
     table = None
     if table_id > 0:
@@ -28,13 +35,30 @@ def menu():
 
     order_success = request.args.get('ordered') == '1'
     order_error = ''
+    qr_valid = True
 
-    if table and request.method == 'POST' and request.form.get('action') == 'self_order':
+    if table and (not is_local_request() or sig):
+        if not verify_qr_table(table_id, sig):
+            qr_valid = False
+            order_error = 'Invalid or expired table QR link. Please scan the table QR code directly at the restaurant.'
+
+    bill_locked = False
+    if table and qr_valid:
+        bill_row = db.execute(
+            'SELECT id FROM orders WHERE table_id = ? AND status = "bill_pending" LIMIT 1',
+            (table_id,),
+        ).fetchone()
+        if bill_row:
+            bill_locked = True
+
+    if table and qr_valid and request.method == 'POST' and request.form.get('action') == 'self_order':
         submitted_nonce = request.form.get('order_nonce', '').strip()
-        expected_nonce = session.get('qr_order_nonce', '')
-        if not expected_nonce or not submitted_nonce or not hmac.compare_digest(expected_nonce, submitted_nonce):
-            order_error = 'Order form expired or already submitted. Please review the menu and submit again if needed.'
+        if bill_locked:
+            order_error = 'Bill has already been generated for this table. Please ask the waiter to add more items.'
+        elif not consume_request_nonce(submitted_nonce):
+            order_error = 'Order already submitted or form expired. Please refresh and try again.'
         else:
+            db.commit()  # Persist consumed nonce immediately so parallel submits cannot reuse it
             notes = request.form.get('notes', '').strip()
             selected = {}
             qty_exceeded = False
@@ -69,13 +93,13 @@ def menu():
                     tuple(selected.keys()),
                 ).fetchall()
 
-                if not valid_items:
-                    order_error = 'Selected items are currently unavailable.'
+                if len(valid_items) != len(selected):
+                    order_error = 'One or more selected items are currently unavailable. Please review the menu and try again.'
                 else:
                     try:
                         existing = db.execute(
                             """
-                            SELECT id, status, discount, tax
+                            SELECT id, status, discount, tax, notes
                             FROM orders
                             WHERE table_id = ?
                             AND status IN ("pending", "preparing", "served", "bill_pending")
@@ -85,82 +109,81 @@ def menu():
                             (table_id,),
                         ).fetchone()
 
-                        if existing:
-                            order_id = int(existing['id'])
-                            existing_discount = float(existing['discount'])
-                            existing_tax = float(existing['tax'])
-                            next_status = 'bill_pending' if existing['status'] == 'bill_pending' else 'pending'
-                            if notes:
-                                db.execute(
-                                    'UPDATE orders SET notes = COALESCE(NULLIF(?, ""), notes) WHERE id = ?',
-                                    (notes, order_id),
-                                )
+                        if existing and existing['status'] == 'bill_pending':
+                            order_error = 'Bill has already been generated for this table. Please ask the waiter.'
                         else:
-                            waiter = db.execute(
-                                """
-                                SELECT id FROM users
-                                WHERE status = "active"
-                                AND role IN ("waiter", "manager", "master_admin")
-                                ORDER BY CASE role
-                                    WHEN "waiter" THEN 1
-                                    WHEN "manager" THEN 2
-                                    ELSE 3
-                                END, id
-                                LIMIT 1
-                                """
-                            ).fetchone()
-                            waiter_id = int(waiter['id']) if waiter else 1
-                            order_number = 'QR-' + secrets.token_hex(3).upper()
-                            cur = db.execute(
-                                'INSERT INTO orders (order_number, table_id, waiter_id, status, notes) VALUES (?, ?, ?, "pending", ?)',
-                                (order_number, table_id, waiter_id, notes),
-                            )
-                            order_id = int(cur.lastrowid)
-                            existing_discount = 0.0
-                            existing_tax = 0.0
-                            next_status = 'pending'
+                            if existing:
+                                order_id = int(existing['id'])
+                                existing_discount = float(existing['discount'])
+                                existing_tax = float(existing['tax'])
+                                merged_notes = append_order_note(existing['notes'], notes)
+                            else:
+                                waiter = db.execute(
+                                    """
+                                    SELECT id FROM users
+                                    WHERE status = "active"
+                                    AND role IN ("waiter", "manager", "master_admin")
+                                    ORDER BY CASE role
+                                        WHEN "waiter" THEN 1
+                                        WHEN "manager" THEN 2
+                                        ELSE 3
+                                    END, id
+                                    LIMIT 1
+                                    """
+                                ).fetchone()
+                                waiter_id = int(waiter['id']) if waiter else 1
+                                order_number = 'QR-' + secrets.token_hex(3).upper()
+                                cur = db.execute(
+                                    'INSERT INTO orders (order_number, table_id, waiter_id, status, notes) VALUES (?, ?, ?, "pending", ?)',
+                                    (order_number, table_id, waiter_id, notes),
+                                )
+                                order_id = int(cur.lastrowid)
+                                existing_discount = 0.0
+                                existing_tax = 0.0
+                                merged_notes = notes
 
-                        for menu_item in valid_items:
-                            item_id = int(menu_item['id'])
-                            qty = selected[item_id]
-                            line = round(float(menu_item['price']) * qty, 2)
+                            for menu_item in valid_items:
+                                item_id = int(menu_item['id'])
+                                qty = selected[item_id]
+                                line = round(float(menu_item['price']) * qty, 2)
+                                db.execute(
+                                    """
+                                    INSERT INTO order_items (order_id, menu_item_id, item_name, quantity, price, line_total)
+                                    VALUES (?, ?, ?, ?, ?, ?)
+                                    """,
+                                    (order_id, item_id, menu_item['item_name'], qty, menu_item['price'], line),
+                                )
+
+                            subtotal_row = db.execute(
+                                'SELECT COALESCE(SUM(line_total), 0) FROM order_items WHERE order_id = ?',
+                                (order_id,),
+                            ).fetchone()
+                            subtotal = round(float(subtotal_row[0]), 2) if subtotal_row else 0.0
+                            total = round(max(0.0, subtotal - existing_discount + existing_tax), 2)
                             db.execute(
                                 """
-                                INSERT INTO order_items (order_id, menu_item_id, item_name, quantity, price, line_total)
-                                VALUES (?, ?, ?, ?, ?, ?)
+                                UPDATE orders
+                                SET subtotal = ?, total = ?, status = "pending", notes = ?
+                                WHERE id = ?
                                 """,
-                                (order_id, item_id, menu_item['item_name'], qty, menu_item['price'], line),
+                                (subtotal, total, merged_notes, order_id),
                             )
+                            sync_table_status(table_id)
+                            db.commit()
 
-                        subtotal_row = db.execute(
-                            'SELECT COALESCE(SUM(line_total), 0) FROM order_items WHERE order_id = ?',
-                            (order_id,),
-                        ).fetchone()
-                        subtotal = round(float(subtotal_row[0]), 2) if subtotal_row else 0.0
-                        total = round(max(0.0, subtotal - existing_discount + existing_tax), 2)
-                        db.execute(
-                            """
-                            UPDATE orders
-                            SET subtotal = ?, total = ?, status = ?
-                            WHERE id = ?
-                            """,
-                            (subtotal, total, next_status, order_id),
-                        )
-                        sync_table_status(table_id)
-                        db.commit()
-
-                        session.pop('qr_order_nonce', None)
-                        log_activity(
-                            'ORDER_PLACED',
-                            f"QR self-order placed for Table {table['table_number']} | Order #{order_id} | Items: {len(valid_items)}",
-                        )
-                        return redirect(url_for('public.menu', table_id=table_id, ordered=1))
+                            log_activity(
+                                'ORDER_PLACED',
+                                f"QR self-order placed for Table {table['table_number']} | Order #{order_id} | Items: {len(valid_items)}",
+                            )
+                            redir_params = {'table_id': table_id, 'ordered': 1}
+                            if sig:
+                                redir_params['sig'] = sig
+                            return redirect(url_for('public.menu', **redir_params))
                     except Exception:
                         db.rollback()
                         order_error = 'Unable to place order. Please call the waiter.'
 
     qr_nonce = secrets.token_hex(12)
-    session['qr_order_nonce'] = qr_nonce
 
     top_items = []
     try:
@@ -192,5 +215,8 @@ def menu():
         order_success=order_success,
         order_error=order_error,
         qr_nonce=qr_nonce,
+        qr_valid=qr_valid,
+        bill_locked=bill_locked,
+        sig=sig,
         max_qr_qty=MAX_QR_ITEM_QTY,
     )

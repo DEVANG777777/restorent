@@ -37,6 +37,14 @@ def index():
                 return redirect(url_for('cashier.index'))
 
             if action == 'bill':
+                expected_raw = request.form.get('expected_total')
+                if expected_raw is not None and expected_raw != '':
+                    try:
+                        if abs(float(expected_raw) - order_payable_total(order)) > 0.01:
+                            flash('Order items changed after this page loaded. Review updated bill first.', 'error')
+                            return redirect(url_for('cashier.index'))
+                    except ValueError:
+                        pass
                 discount = max(0.0, float(request.form.get('discount') or 0))
                 tax = max(0.0, float(request.form.get('tax') or 0))
                 total = round(max(0.0, float(order['subtotal']) - discount + tax), 2)
@@ -65,6 +73,14 @@ def index():
                 if mode not in ('cash', 'upi', 'card'):
                     mode = 'cash'
                 amount = order_payable_total(order)
+                expected_raw = request.form.get('expected_total')
+                if expected_raw is not None and expected_raw != '':
+                    try:
+                        if abs(float(expected_raw) - amount) > 0.01:
+                            flash('Order total changed after this page loaded. Review updated bill before paying.', 'error')
+                            return redirect(url_for('cashier.index'))
+                    except ValueError:
+                        pass
                 cur = db.execute(
                     """
                     UPDATE orders
@@ -81,10 +97,6 @@ def index():
                 db.execute(
                     'INSERT INTO payments (order_id, amount, payment_mode) VALUES (?, ?, ?)',
                     (order_id, amount, mode),
-                )
-                db.execute(
-                    'UPDATE order_items SET status = "served" WHERE order_id = ? AND status != "served"',
-                    (order_id,),
                 )
                 new_table_status = sync_table_status(order['table_id'])
                 db.commit()
@@ -215,6 +227,14 @@ def split_bill():
 
     if request.method == 'POST' and request.form.get('action') == 'pay_split':
         try:
+            expected_raw = request.form.get('expected_total')
+            if expected_raw is not None and expected_raw != '':
+                try:
+                    if abs(float(expected_raw) - total) > 0.01:
+                        flash('Order total changed after this page loaded. Review updated bill before paying.', 'error')
+                        return redirect(url_for('cashier.index'))
+                except ValueError:
+                    pass
             cur = db.execute(
                 """
                 UPDATE orders
@@ -241,10 +261,6 @@ def split_bill():
                     (order_id, amount, mode),
                 )
 
-            db.execute(
-                'UPDATE order_items SET status = "served" WHERE order_id = ? AND status != "served"',
-                (order_id,),
-            )
             sync_table_status(order['table_id'])
             db.commit()
 

@@ -13,11 +13,13 @@
         <span>Active Orders</span>
         <strong id="liveActiveOrders">{{ stats.active_orders }}</strong>
     </div>
+    {% if can_access(['master_admin', 'manager', 'cashier']) %}
     <div class="card stat live-sales-card">
         <span style="display:inline-flex;align-items:center;gap:6px;"><span class="material-symbols-rounded g-icon-sm">payments</span> Today Sales</span>
         <strong id="liveTodaySales">{{ money(stats.today_sales) }}</strong>
         <small id="livePaidOrders" style="color:var(--muted);font-size:12px;">{{ stats.paid_orders }} orders paid</small>
     </div>
+    {% endif %}
     <div class="card stat">
         <span>Active Staff</span>
         <strong>{{ stats.staff }}</strong>
@@ -88,11 +90,6 @@
 {% block scripts %}
 <!-- Feature 9: Live Sales Auto-Refresh every 60 seconds -->
 <script>
-function refreshLiveSales() {
-    fetch(location.href, { headers: { 'X-Live-Stats': '1' } })
-        .catch(function() {});
-    setTimeout(function() { location.reload(); }, 60000);
-}
-refreshLiveSales();
+setTimeout(function() { location.reload(); }, 60000);
 </script>
 {% endblock %}

@@ -78,6 +78,13 @@
                             <td>{{ money(row.sales) }}</td>
                         </tr>
                     {% endfor %}
+                    {% if qr_report %}
+                        <tr>
+                            <td><strong>QR Self-Orders</strong></td>
+                            <td>{{ qr_report.order_count }}</td>
+                            <td>{{ money(qr_report.sales) }}</td>
+                        </tr>
+                    {% endif %}
                 </tbody>
             </table>
         </div>
