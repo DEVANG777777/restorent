@@ -133,6 +133,8 @@ function tickItem(itemId, btn) {
             if (data.order_status === 'served') {
                 location.reload();
             }
+        });
+}
 
 /* Auto-refresh */
 var refreshTimer = setTimeout(function() { location.reload(); }, 30000);

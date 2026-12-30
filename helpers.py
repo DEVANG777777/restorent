@@ -1,6 +1,7 @@
 import calendar
 import hashlib
 import hmac
+import ipaddress
 import secrets
 import socket
 import threading
@@ -46,6 +47,35 @@ def is_local_request():
         return False
     remote = (request.remote_addr or '').strip()
     return remote in ('127.0.0.1', '::1', 'localhost')
+
+
+def _is_private_or_loopback_ip(ip_str):
+    """Return True only for valid loopback, private LAN, or link-local IP addresses."""
+    clean = (ip_str or '').strip()
+    if not clean:
+        return False
+    if '%' in clean:
+        clean = clean.split('%', 1)[0]
+    try:
+        addr = ipaddress.ip_address(clean)
+    except ValueError:
+        return False
+    if getattr(addr, 'ipv4_mapped', None):
+        addr = addr.ipv4_mapped
+    return bool(addr.is_loopback or addr.is_private or addr.is_link_local)
+
+
+def is_lan_or_local_request():
+    """Return True only when request originates from localhost or restaurant LAN Wi-Fi."""
+    remote = (request.remote_addr or '').strip()
+    if not _is_private_or_loopback_ip(remote):
+        return False
+    forwarded = request.headers.get('X-Forwarded-For', '').strip()
+    if forwarded:
+        for hop in forwarded.split(','):
+            if not _is_private_or_loopback_ip(hop.strip()):
+                return False
+    return True
 
 
 def current_user():

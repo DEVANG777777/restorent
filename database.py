@@ -144,11 +144,13 @@ CREATE TABLE IF NOT EXISTS salary_records (
     salary_month TEXT NOT NULL,
     basic_salary REAL NOT NULL,
     present_days REAL NOT NULL DEFAULT 0.0,
+    paid_leave_days REAL DEFAULT NULL,
     leave_days REAL NOT NULL DEFAULT 0.0,
     overtime_amount REAL NOT NULL DEFAULT 0.0,
     bonus REAL NOT NULL DEFAULT 0.0,
     advance REAL NOT NULL DEFAULT 0.0,
     deductions REAL NOT NULL DEFAULT 0.0,
+    extra_deductions REAL DEFAULT NULL,
     net_salary REAL NOT NULL DEFAULT 0.0,
     status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending', 'paid')),
     paid_at TEXT DEFAULT NULL,
@@ -182,6 +184,17 @@ def init_db():
     """Initialize SQLite schema and seed default demo records if empty."""
     conn = get_db()
     conn.executescript(SCHEMA_SQL)
+
+    sal_cols = {row['name'] for row in conn.execute('PRAGMA table_info(salary_records)').fetchall()}
+    altered = False
+    if 'paid_leave_days' not in sal_cols:
+        conn.execute('ALTER TABLE salary_records ADD COLUMN paid_leave_days REAL DEFAULT NULL')
+        altered = True
+    if 'extra_deductions' not in sal_cols:
+        conn.execute('ALTER TABLE salary_records ADD COLUMN extra_deductions REAL DEFAULT NULL')
+        altered = True
+    if altered:
+        conn.commit()
 
     user_count = conn.execute('SELECT COUNT(*) FROM users').fetchone()[0]
     if user_count == 0:

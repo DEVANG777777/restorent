@@ -34,7 +34,7 @@
                     </thead>
                     <tbody>
                         {% for row in staff %}
-                            {% set selected = row.attendance_status or 'present' %}
+                            {% set selected = row.attendance_status or '' %}
                             <tr id="att_row_{{ row.id }}">
                                 <td>{{ row.full_name }}</td>
                                 <td>{{ row.role }}</td>
@@ -55,6 +55,7 @@
                                     </div>
                                     {% endif %}
                                     <select name="status[{{ row.id }}]" id="sel_{{ row.id }}">
+                                        <option value=""         {{ 'selected' if not selected           else '' }}>-- Not Marked --</option>
                                         <option value="present"  {{ 'selected' if selected == 'present'  else '' }}>Present</option>
                                         <option value="absent"   {{ 'selected' if selected == 'absent'   else '' }}>Absent</option>
                                         <option value="half_day" {{ 'selected' if selected == 'half_day' else '' }}>Half Day</option>

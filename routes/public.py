@@ -4,6 +4,7 @@ from database import get_db
 from helpers import (
     append_order_note,
     consume_request_nonce,
+    is_lan_or_local_request,
     is_local_request,
     log_activity,
     sync_table_status,
@@ -37,7 +38,10 @@ def menu():
     order_error = ''
     qr_valid = True
 
-    if table and (not is_local_request() or sig):
+    if not is_lan_or_local_request():
+        qr_valid = False
+        order_error = 'QR ordering is only available while connected to the restaurant Wi-Fi.'
+    elif table and (not is_local_request() or sig):
         if not verify_qr_table(table_id, sig):
             qr_valid = False
             order_error = 'Invalid or expired table QR link. Please scan the table QR code directly at the restaurant.'

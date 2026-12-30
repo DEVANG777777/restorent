@@ -431,8 +431,14 @@ def attendance():
 
         try:
             for sid, status in statuses.items():
+                if status == '':
+                    db.execute(
+                        'DELETE FROM attendance WHERE staff_id = ? AND attendance_date = ?',
+                        (sid, att_date),
+                    )
+                    continue
                 if status not in ('present', 'absent', 'half_day', 'leave'):
-                    status = 'present'
+                    continue
                 ot = overtimes.get(sid, 0.0)
                 db.execute(
                     """
@@ -491,10 +497,14 @@ def _salary_summary(staff_id, month_str):
                 ELSE 0
             END), 0) AS present_days,
             COALESCE(SUM(CASE
-                WHEN status IN ("absent", "leave") THEN 1
+                WHEN status = "leave" THEN 1
+                ELSE 0
+            END), 0) AS paid_leave_days,
+            COALESCE(SUM(CASE
+                WHEN status = "absent" THEN 1
                 WHEN status = "half_day" THEN 0.5
                 ELSE 0
-            END), 0) AS leave_days,
+            END), 0) AS unpaid_days,
             COALESCE(SUM(overtime_hours), 0) AS overtime_hours
         FROM attendance
         WHERE staff_id = ?
@@ -502,12 +512,65 @@ def _salary_summary(staff_id, month_str):
         """,
         (staff_id, start, end),
     ).fetchone()
+    present_days = float(row['present_days']) if row else 0.0
+    paid_leave_days = float(row['paid_leave_days']) if row else 0.0
+    unpaid_days = float(row['unpaid_days']) if row else 0.0
     return {
         'marked_days': int(row['marked_days']) if row else 0,
-        'present_days': float(row['present_days']) if row else 0.0,
-        'leave_days': float(row['leave_days']) if row else 0.0,
+        'present_days': present_days,
+        'paid_leave_days': paid_leave_days,
+        'unpaid_days': unpaid_days,
+        'leave_days': unpaid_days,
+        'paid_days': present_days + paid_leave_days,
         'overtime_hours': float(row['overtime_hours']) if row else 0.0,
     }
+
+
+def _earned_basic(monthly_basic, summary):
+    """Compute earned basic pay on 26-day basis counting Present + Paid Leave days."""
+    if summary['marked_days'] <= 0:
+        return 0.0
+    return round((float(monthly_basic) / 26.0) * min(26.0, summary['paid_days']), 2)
+
+
+def _recover_extra_deduction(record, monthly_basic):
+    """Extract manual Extra Deductions without re-including legacy leave deductions."""
+    if not record:
+        return 0.0
+    keys = record.keys()
+    if 'extra_deductions' in keys and record['extra_deductions'] is not None:
+        return round(float(record['extra_deductions']), 2)
+    recorded_ded = float(record['deductions'] or 0)
+    recorded_leave = float(record['leave_days'] or 0)
+    recorded_basic = float(record['basic_salary'] or 0)
+    if recorded_leave > 0 and abs(recorded_basic - float(monthly_basic)) < 0.01:
+        old_leave_ded = round((float(monthly_basic) / 26.0) * recorded_leave, 2)
+        if recorded_ded >= old_leave_ded - 0.01:
+            return round(max(0.0, recorded_ded - old_leave_ded), 2)
+    return round(recorded_ded, 2)
+
+
+def _is_salary_stale(record, summary, monthly_basic):
+    """Return True if a pending salary record no longer matches current attendance/basic pay."""
+    if not record or record['status'] == 'paid':
+        return False
+    keys = record.keys()
+    stored_paid_leave = (
+        float(record['paid_leave_days'])
+        if ('paid_leave_days' in keys and record['paid_leave_days'] is not None)
+        else None
+    )
+    if stored_paid_leave is None:
+        return True
+    expected_ot = round(summary['overtime_hours'] * 50, 2)
+    expected_basic = _earned_basic(monthly_basic, summary)
+    return (
+        abs(float(record['present_days']) - summary['present_days']) > 0.01
+        or abs(float(record['leave_days']) - summary['unpaid_days']) > 0.01
+        or abs(stored_paid_leave - summary['paid_leave_days']) > 0.01
+        or abs(float(record['overtime_amount']) - expected_ot) > 0.01
+        or abs(float(record['basic_salary']) - expected_basic) > 0.01
+    )
 
 
 @admin_bp.route('/salary', methods=['GET', 'POST'])
@@ -545,26 +608,30 @@ def salary():
                 summary = _salary_summary(staff_id, month)
                 monthly_basic = float(staff_row['basic_salary'])
                 present_days = summary['present_days']
-                leave_days = summary['leave_days']
+                paid_leave_days = summary['paid_leave_days']
+                leave_days = summary['unpaid_days']
                 overtime_amount = round(summary['overtime_hours'] * 50, 2)
-                earned_basic = round((monthly_basic / 26.0) * min(26.0, present_days), 2) if summary['marked_days'] > 0 else 0.0
-                deductions = round(extra_deductions, 2)
+                earned_basic = _earned_basic(monthly_basic, summary)
+                extra_ded = round(extra_deductions, 2)
+                deductions = extra_ded
                 net_salary = round(max(0.0, earned_basic + overtime_amount + bonus - advance - deductions), 2)
 
                 db.execute(
                     """
                     INSERT INTO salary_records
-                        (staff_id, salary_month, basic_salary, present_days, leave_days, overtime_amount, bonus, advance, deductions, net_salary, status, paid_at)
+                        (staff_id, salary_month, basic_salary, present_days, paid_leave_days, leave_days, overtime_amount, bonus, advance, deductions, extra_deductions, net_salary, status, paid_at)
                     VALUES
-                        (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, "pending", NULL)
+                        (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, "pending", NULL)
                     ON CONFLICT(staff_id, salary_month) DO UPDATE SET
                         basic_salary = excluded.basic_salary,
                         present_days = excluded.present_days,
+                        paid_leave_days = excluded.paid_leave_days,
                         leave_days = excluded.leave_days,
                         overtime_amount = excluded.overtime_amount,
                         bonus = excluded.bonus,
                         advance = excluded.advance,
                         deductions = excluded.deductions,
+                        extra_deductions = excluded.extra_deductions,
                         net_salary = excluded.net_salary,
                         status = "pending",
                         paid_at = NULL
@@ -574,11 +641,13 @@ def salary():
                         month_start,
                         earned_basic,
                         present_days,
+                        paid_leave_days,
                         leave_days,
                         overtime_amount,
                         bonus,
                         advance,
                         deductions,
+                        extra_ded,
                         net_salary,
                     ),
                 )
@@ -590,6 +659,21 @@ def salary():
 
             elif action == 'paid':
                 staff_id = int(request.form.get('staff_id', 0) or 0)
+                existing_rec = db.execute(
+                    'SELECT * FROM salary_records WHERE staff_id = ? AND salary_month = ? LIMIT 1',
+                    (staff_id, month_start),
+                ).fetchone()
+                staff_row = db.execute('SELECT * FROM staff WHERE id = ? LIMIT 1', (staff_id,)).fetchone()
+                if not existing_rec or not staff_row:
+                    flash('Please calculate salary first.', 'error')
+                    return redirect(url_for('admin.salary', month=month))
+                if existing_rec['status'] == 'paid':
+                    flash('Salary is already marked as paid.', 'success')
+                    return redirect(url_for('admin.salary', month=month))
+                summary = _salary_summary(staff_id, month)
+                if _is_salary_stale(existing_rec, summary, float(staff_row['basic_salary'])):
+                    flash('Attendance or basic pay changed since last calculation. Please click Calculate before marking Paid.', 'error')
+                    return redirect(url_for('admin.salary', month=month))
                 db.execute(
                     """
                     UPDATE salary_records
@@ -625,12 +709,15 @@ def salary():
             'SELECT * FROM salary_records WHERE staff_id = ? AND salary_month = ? LIMIT 1',
             (row['id'], month_start),
         ).fetchone()
-        extra_deduction = round(float(record['deductions']), 2) if record else 0.0
+        monthly_basic = float(row['basic_salary'])
+        extra_deduction = _recover_extra_deduction(record, monthly_basic)
+        is_stale = _is_salary_stale(record, summary, monthly_basic)
         staff_cards.append({
             'row': row,
             'summary': summary,
             'record': record,
             'extra_deduction': extra_deduction,
+            'is_stale': is_stale,
         })
 
     return render_template('admin/salary.html', page_title='Salary Management', month=month, staff_cards=staff_cards)

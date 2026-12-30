@@ -34,7 +34,8 @@
             <p>
                 Marked: {{ summary.marked_days }} days,
                 Present: {{ summary.present_days }} days,
-                Leave/Absent: {{ summary.leave_days }} days,
+                Paid Leave: {{ summary.paid_leave_days }} days,
+                Absent/Unpaid: {{ summary.unpaid_days }} days,
                 Overtime: {{ summary.overtime_hours }} hours
             </p>
 
@@ -48,6 +49,11 @@
                     <span class="badge {{ badge_class(record.status) }}">
                         {{ record.status|capitalize }}
                     </span>
+                    {% if card.is_stale and record.status != 'paid' %}
+                        <div class="flash error" style="margin-top:8px;margin-bottom:0;padding:8px 10px;">
+                            Attendance or basic salary changed since last calculation. Click <strong>Calculate</strong> before marking Paid.
+                        </div>
+                    {% endif %}
                 </div>
             {% endif %}
 
@@ -88,7 +94,11 @@
                     <input type="hidden" name="staff_id" value="{{ row.id }}">
                     <input type="hidden" name="month" value="{{ month }}">
                     {% if record.status != 'paid' %}
-                        <button class="btn btn-accent" type="submit">Mark Paid</button>
+                        {% if card.is_stale %}
+                            <button class="btn btn-light" type="button" disabled title="Attendance changed; recalculate first">Recalculate to Pay</button>
+                        {% else %}
+                            <button class="btn btn-accent" type="submit">Mark Paid</button>
+                        {% endif %}
                     {% endif %}
                     <!-- Feature 15: Print Salary Slip -->
                     <button class="btn btn-light no-print" type="button"
@@ -97,6 +107,7 @@
                             data-month="{{ month }}"
                             data-basic="{{ record.basic_salary }}"
                             data-present="{{ record.present_days }}"
+                            data-paid-leave="{{ record.paid_leave_days if record.paid_leave_days is not none else 0 }}"
                             data-leave="{{ record.leave_days }}"
                             data-ot="{{ record.overtime_amount }}"
                             data-bonus="{{ record.bonus }}"
@@ -126,11 +137,11 @@ function escapeHtml(str) {
 
 function printSlipFromBtn(btn) {
     var d = btn.dataset;
-    printSlip(d.name, d.role, d.month, d.basic, d.present, d.leave, d.ot, d.bonus, d.advance, d.deductions, d.net, d.status);
+    printSlip(d.name, d.role, d.month, d.basic, d.present, d.paidLeave || 0, d.leave, d.ot, d.bonus, d.advance, d.deductions, d.net, d.status);
 }
 
 /* Feature 15: Salary Slip Print */
-function printSlip(name, role, month, basic, present, leave, ot, bonus, advance, deductions, net, status) {
+function printSlip(name, role, month, basic, present, paidLeave, leave, ot, bonus, advance, deductions, net, status) {
     var isDark = document.documentElement.getAttribute('data-theme') === 'charcoal';
     var pal = isDark
         ? { bg: '#121215', box: '#1b1b20', border: '#383844', th: '#282830', thText: '#f4f4f6', total: '#2f1417', text: '#f4f4f6', muted: '#9ca3af', head: '#e03131' }
@@ -165,7 +176,8 @@ function printSlip(name, role, month, basic, present, leave, ot, bonus, advance,
     <table>
     <tr><th>Earned Basic Salary</th><td>&#8377;` + parseFloat(basic).toFixed(2) + `</td></tr>
     <tr><th>Present Days</th><td>` + escapeHtml(present) + `</td></tr>
-    <tr><th>Leave Days</th><td>` + escapeHtml(leave) + `</td></tr>
+    <tr><th>Paid Leave Days</th><td>` + escapeHtml(paidLeave) + `</td></tr>
+    <tr><th>Unpaid / Absent Days</th><td>` + escapeHtml(leave) + `</td></tr>
     <tr><th>Overtime Amount</th><td>&#8377;` + parseFloat(ot).toFixed(2) + `</td></tr>
     <tr><th>Bonus</th><td>&#8377;` + parseFloat(bonus).toFixed(2) + `</td></tr>
     <tr><th>Advance</th><td>&#8377;` + parseFloat(advance).toFixed(2) + `</td></tr>
