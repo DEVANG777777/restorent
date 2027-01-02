@@ -1,14 +1,17 @@
 import calendar
+import csv
 import hashlib
 import hmac
+import io
 import ipaddress
+import math
 import secrets
 import socket
 import threading
 import time
 from datetime import datetime
 from functools import wraps
-from flask import current_app, flash, jsonify, redirect, request, session, url_for
+from flask import Response, current_app, flash, jsonify, redirect, request, session, url_for
 from markupsafe import Markup, escape
 from database import get_db
 
@@ -22,7 +25,7 @@ def csrf_token():
 
 def csrf_field():
     """Return an HTML hidden input containing the CSRF token."""
-    return Markup(f'<input type="hidden" name="_csrf_token" value="{escape(csrf_token())}">')
+    return Markup('<input type="hidden" name="_csrf_token" value="') + escape(csrf_token()) + Markup('">')
 
 
 def verify_csrf():
@@ -31,7 +34,11 @@ def verify_csrf():
         token = request.form.get('_csrf_token') or request.headers.get('X-CSRF-Token', '')
         session_token = session.get('_csrf_token', '')
         if not token or not session_token or not hmac.compare_digest(session_token, token):
-            if request.path == '/kitchen/item_status':
+            is_ajax = (
+                request.path == '/kitchen/item_status'
+                or request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+            )
+            if is_ajax:
                 return jsonify({'ok': False, 'msg': 'Security validation failed (Invalid CSRF token).'}), 403
             flash('Security validation failed (Invalid CSRF token). Please try again.', 'error')
             if current_user():
@@ -46,7 +53,7 @@ def is_local_request():
     if forwarded:
         return False
     remote = (request.remote_addr or '').strip()
-    return remote in ('127.0.0.1', '::1', 'localhost')
+    return remote in ('127.0.0.1', '::1', '::ffff:127.0.0.1', 'localhost')
 
 
 def _is_private_or_loopback_ip(ip_str):
@@ -262,6 +269,73 @@ def format_dt(dt_str, fmt='%d/%m/%Y %H:%M:%S'):
     return str(dt_str)
 
 
+def parse_nonneg_float(raw, default=None, cap=None):
+    """Parse a finite non-negative float cleanly, rejecting NaN, Inf, and negatives."""
+    if raw is None or str(raw).strip() == '':
+        return default
+    try:
+        val = float(raw)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(val) or val < 0:
+        return None
+    if cap is not None and val > cap:
+        return None
+    return val
+
+
+def parse_iso_date(raw, fallback=None):
+    """Validate strict YYYY-MM-DD string; returns (date_str, is_valid)."""
+    text = (raw or '').strip()
+    if not text:
+        return fallback, True
+    try:
+        return datetime.strptime(text, '%Y-%m-%d').strftime('%Y-%m-%d'), True
+    except ValueError:
+        return fallback, False
+
+
+def normalize_email(raw):
+    """Return canonical trimmed lowercase email string."""
+    return (raw or '').strip().lower()
+
+
+def fetch_active_menu_items(selected_ids):
+    """Return active, available menu_items rows matching integer selected_ids."""
+    want = {int(i) for i in selected_ids}
+    if not want:
+        return []
+    rows = get_db().execute(
+        """
+        SELECT menu_items.*, categories.status AS category_status
+        FROM menu_items
+        INNER JOIN categories ON categories.id = menu_items.category_id
+        WHERE menu_items.is_available = 1
+        AND categories.status = "active"
+        """
+    ).fetchall()
+    return [r for r in rows if int(r['id']) in want]
+
+
+def csv_download_response(filename, rows):
+    """Build a formula-safe downloadable CSV response."""
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    for row in rows:
+        safe_row = []
+        for cell in row:
+            text = '' if cell is None else str(cell)
+            if text and text[0] in ('=', '+', '-', '@', '\t', '\r'):
+                text = "'" + text
+            safe_row.append(text)
+        writer.writerow(safe_row)
+    return Response(
+        buf.getvalue().encode('utf-8-sig'),
+        mimetype='text/csv; charset=utf-8',
+        headers={'Content-Disposition': f'attachment; filename="{filename}"'},
+    )
+
+
 def log_activity(action, description=''):
     """Silently log user actions to activity_logs table."""
     try:
@@ -269,7 +343,7 @@ def log_activity(action, description=''):
         user_id = int(user['id']) if user else None
         name = user['name'] if user else 'Guest'
         role = user['role'] if user else None
-        ip = request.remote_addr or '0.0.0.0'
+        ip = request.remote_addr or 'unknown'
         db = get_db()
         db.execute(
             'INSERT INTO activity_logs (user_id, user_name, role, action, description, ip_address) VALUES (?, ?, ?, ?, ?, ?)',
@@ -295,7 +369,7 @@ def order_payable_total(order):
 
 
 def sync_table_status(table_id):
-    """Recompute restaurant_tables.status from remaining active orders on that table."""
+    """Recompute restaurant_tables.status from remaining active orders and unserved paid food."""
     db = get_db()
     active = db.execute(
         """
@@ -305,12 +379,21 @@ def sync_table_status(table_id):
         """,
         (table_id,),
     ).fetchall()
-    if not active:
-        new_status = 'free'
-    elif any(r['status'] == 'bill_pending' for r in active):
+    if any(r['status'] == 'bill_pending' for r in active):
         new_status = 'bill_pending'
-    else:
+    elif active:
         new_status = 'occupied'
+    else:
+        unserved_paid = db.execute(
+            """
+            SELECT 1 FROM orders o
+            INNER JOIN order_items oi ON oi.order_id = o.id
+            WHERE o.table_id = ? AND o.status = "paid" AND oi.status != "served"
+            LIMIT 1
+            """,
+            (table_id,),
+        ).fetchone()
+        new_status = 'occupied' if unserved_paid else 'free'
     db.execute('UPDATE restaurant_tables SET status = ? WHERE id = ?', (new_status, table_id))
     return new_status
 
@@ -377,12 +460,24 @@ _LOGIN_LOCK = threading.Lock()
 _LOGIN_FAILURES = {}
 
 
+def _prune_login_failures(now, window_sec):
+    stale_keys = []
+    for k, stamps in _LOGIN_FAILURES.items():
+        fresh = [ts for ts in stamps if now - ts < window_sec]
+        if fresh:
+            _LOGIN_FAILURES[k] = fresh
+        else:
+            stale_keys.append(k)
+    for k in stale_keys:
+        _LOGIN_FAILURES.pop(k, None)
+
+
 def check_login_rate_limit(key, max_attempts=5, window_sec=300):
     """Return (allowed, retry_seconds) for login throttling per (IP, email)."""
     now = time.time()
     with _LOGIN_LOCK:
-        stamps = [ts for ts in _LOGIN_FAILURES.get(key, []) if now - ts < window_sec]
-        _LOGIN_FAILURES[key] = stamps
+        _prune_login_failures(now, window_sec)
+        stamps = _LOGIN_FAILURES.get(key, [])
         if len(stamps) >= max_attempts:
             retry = int(max(1, window_sec - (now - stamps[0])))
             return False, retry
@@ -392,7 +487,8 @@ def check_login_rate_limit(key, max_attempts=5, window_sec=300):
 def record_login_failure(key, window_sec=300):
     now = time.time()
     with _LOGIN_LOCK:
-        stamps = [ts for ts in _LOGIN_FAILURES.get(key, []) if now - ts < window_sec]
+        _prune_login_failures(now, window_sec)
+        stamps = _LOGIN_FAILURES.get(key, [])
         stamps.append(now)
         _LOGIN_FAILURES[key] = stamps
 

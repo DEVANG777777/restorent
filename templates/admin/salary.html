@@ -9,8 +9,11 @@
             <label for="month">Month</label>
             <input id="month" type="month" name="month" value="{{ month }}">
         </div>
-        <div style="align-self: end;">
+        <div style="align-self: end;" class="actions">
             <button class="btn btn-light" type="submit">Open Month</button>
+            <a class="btn" href="{{ url_for('admin.salary_export', month=month) }}">
+                <span class="material-symbols-rounded g-icon-sm">download</span> Download CSV
+            </a>
         </div>
     </form>
 </section>
@@ -165,7 +168,7 @@ function printSlip(name, role, month, basic, present, paidLeave, leave, ot, bonu
         @media print { .no-print { display:none; } body { background: #fff; color: #111; } .slip-box { background: #fff; border: none; padding: 0; } th { background: #f3f4f6; color: #111; } .total-row td, .total-row th { background: #f9fafb; } }
     </style></head><body><div class="slip-box">
     <h2>Smart Restaurant</h2>
-    <p style="color:#667085;margin:0;">Salary Slip &mdash; ` + escapeHtml(month) + `</p>
+    <p style="color:` + pal.muted + `;margin:0;">Salary Slip &mdash; ` + escapeHtml(month) + `</p>
     <div class="divider"></div>
     <table><tr><th>Employee</th><td>` + escapeHtml(name) + `</td></tr>
     <tr><th>Role</th><td>` + escapeHtml(role) + `</td></tr>
@@ -174,15 +177,15 @@ function printSlip(name, role, month, basic, present, paidLeave, leave, ot, bonu
     </table>
     <div class="divider"></div>
     <table>
-    <tr><th>Earned Basic Salary</th><td>&#8377;` + parseFloat(basic).toFixed(2) + `</td></tr>
+    <tr><th>Earned Basic Salary</th><td>Rs. ` + parseFloat(basic).toFixed(2) + `</td></tr>
     <tr><th>Present Days</th><td>` + escapeHtml(present) + `</td></tr>
     <tr><th>Paid Leave Days</th><td>` + escapeHtml(paidLeave) + `</td></tr>
     <tr><th>Unpaid / Absent Days</th><td>` + escapeHtml(leave) + `</td></tr>
-    <tr><th>Overtime Amount</th><td>&#8377;` + parseFloat(ot).toFixed(2) + `</td></tr>
-    <tr><th>Bonus</th><td>&#8377;` + parseFloat(bonus).toFixed(2) + `</td></tr>
-    <tr><th>Advance</th><td>&#8377;` + parseFloat(advance).toFixed(2) + `</td></tr>
-    <tr><th>Deductions</th><td>&#8377;` + parseFloat(deductions).toFixed(2) + `</td></tr>
-    <tr class="total-row"><th>Net Salary</th><td>&#8377;` + parseFloat(net).toFixed(2) + `</td></tr>
+    <tr><th>Overtime Amount</th><td>Rs. ` + parseFloat(ot).toFixed(2) + `</td></tr>
+    <tr><th>Bonus</th><td>Rs. ` + parseFloat(bonus).toFixed(2) + `</td></tr>
+    <tr><th>Advance</th><td>Rs. ` + parseFloat(advance).toFixed(2) + `</td></tr>
+    <tr><th>Deductions</th><td>Rs. ` + parseFloat(deductions).toFixed(2) + `</td></tr>
+    <tr class="total-row"><th>Net Salary</th><td>Rs. ` + parseFloat(net).toFixed(2) + `</td></tr>
     </table>
     <div class="footer">
         <p>Generated on ` + new Date().toLocaleDateString('en-IN') + `</p>

@@ -13,7 +13,7 @@
             <div class="menu-filter-bar">
                 <div class="search-input-wrap">
                     <span class="material-symbols-rounded g-icon-sm search-icon">search</span>
-                    <input type="text" id="menuSearch" placeholder="Search items..." autocomplete="off" oninput="filterMenu()" style="max-width:100%;">
+                    <input type="text" id="menuSearch" placeholder="Search items..." autocomplete="off" oninput="filterMenu()" onkeydown="if(event.key==='Enter'){event.preventDefault();}" style="max-width:100%;">
                 </div>
                 <div class="veg-filter-btns">
                     <button type="button" class="veg-filter-btn active" data-filter="all"    onclick="setVegFilter('all')">All</button>
@@ -87,6 +87,7 @@
                         <tr>
                             <th>Item</th>
                             <th>Qty</th>
+                            <th>Status</th>
                             <th>Total</th>
                         </tr>
                     </thead>
@@ -95,12 +96,27 @@
                             <tr>
                                 <td>{{ item.item_name }}</td>
                                 <td>{{ item.quantity }}</td>
+                                <td>
+                                    <span class="badge {{ badge_class(item.status) }}" style="font-size:11px;">
+                                        {{ order_status_label(item.status) }}
+                                    </span>
+                                </td>
                                 <td>{{ money(item.line_total) }}</td>
                             </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
+            {% if active_order.notes %}
+                <p style="margin-top:10px;"><strong>Note:</strong> {{ active_order.notes }}</p>
+            {% endif %}
+            {% if active_order.discount > 0 or active_order.tax > 0 %}
+                <p style="font-size:13px;color:var(--muted);margin-top:8px;">
+                    Subtotal: {{ money(active_order.subtotal) }}
+                    {% if active_order.discount > 0 %} | Discount: -{{ money(active_order.discount) }}{% endif %}
+                    {% if active_order.tax > 0 %} | Tax: +{{ money(active_order.tax) }}{% endif %}
+                </p>
+            {% endif %}
             <h3>Total: {{ money(active_order.total) }}</h3>
             <a class="btn btn-light" href="{{ url_for('kitchen.kot', order_id=active_order.id) }}" target="_blank">Print KOT</a>
         {% endif %}

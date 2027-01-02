@@ -161,6 +161,11 @@ document.addEventListener('DOMContentLoaded', function () {
         syncThemeButtons(window.srGetTheme());
     });
 
+    document.addEventListener('fullscreenchange', function () {
+        var btn = document.getElementById('fullscreenBtn');
+        if (btn) btn.classList.toggle('is-fs', !!document.fullscreenElement);
+    });
+
     document.addEventListener('keydown', function (e) {
         if (e.ctrlKey || e.metaKey) {
             if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') {

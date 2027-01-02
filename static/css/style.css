@@ -774,8 +774,12 @@ a.card p {
 table {
     border-collapse: separate;
     border-spacing: 0;
-    min-width: 760px;
+    min-width: 0;
     width: 100%;
+}
+
+.table-wide {
+    min-width: 680px;
 }
 
 th, td {

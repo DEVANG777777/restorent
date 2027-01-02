@@ -6,6 +6,7 @@ from helpers import (
     append_order_note,
     consume_request_nonce,
     current_user,
+    fetch_active_menu_items,
     log_activity,
     login_required,
     order_payable_total,
@@ -16,6 +17,8 @@ from helpers import (
 )
 
 waiter_bp = Blueprint('waiter', __name__, url_prefix='/waiter')
+
+MAX_WAITER_ITEM_QTY = 100
 
 
 @waiter_bp.route('/')
@@ -77,39 +80,37 @@ def order():
 
     if request.method == 'POST':
         order_nonce = request.form.get('order_nonce', '').strip()
-        if order_nonce and not consume_request_nonce(order_nonce):
-            flash('Duplicate order submission ignored.', 'error')
+        if not order_nonce or not consume_request_nonce(order_nonce):
+            flash('Duplicate order submission or expired form ignored. Please try again.', 'error')
             return redirect(url_for('waiter.order', table_id=table_id))
+        db.commit()
 
         notes = request.form.get('notes', '').strip()
         selected = {}
+        qty_exceeded = False
         for key, val in request.form.items():
             if key.startswith('items[') and key.endswith(']'):
                 try:
                     item_id = int(key[6:-1])
                     qty = int(val)
+                    if qty > MAX_WAITER_ITEM_QTY:
+                        qty_exceeded = True
+                        break
                     if qty > 0:
                         selected[item_id] = qty
                 except ValueError:
                     continue
+
+        if qty_exceeded:
+            flash(f'Maximum {MAX_WAITER_ITEM_QTY} units per item per submission.', 'error')
+            return redirect(url_for('waiter.order', table_id=table_id))
 
         if not selected:
             flash('Select at least one menu item.', 'error')
             return redirect(url_for('waiter.order', table_id=table_id))
 
         try:
-            placeholders = ','.join(['?'] * len(selected))
-            menu_items = db.execute(
-                f"""
-                SELECT menu_items.*, categories.status AS category_status
-                FROM menu_items
-                INNER JOIN categories ON categories.id = menu_items.category_id
-                WHERE menu_items.id IN ({placeholders})
-                AND menu_items.is_available = 1
-                AND categories.status = "active"
-                """,
-                tuple(selected.keys()),
-            ).fetchall()
+            menu_items = fetch_active_menu_items(selected.keys())
 
             if len(menu_items) != len(selected):
                 found_ids = {int(m['id']) for m in menu_items}

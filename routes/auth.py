@@ -8,6 +8,7 @@ from helpers import (
     is_local_request,
     log_activity,
     login_required,
+    normalize_email,
     record_login_failure,
 )
 
@@ -85,9 +86,9 @@ def login():
 
     if request.method == 'POST':
         quick_user_id = request.form.get('quick_user_id', '').strip()
-        email = request.form.get('email', '').strip()
+        email = normalize_email(request.form.get('email', ''))
         password = request.form.get('password', '')
-        rate_key = f"{request.remote_addr or '0.0.0.0'}|{email.lower() or quick_user_id}"
+        rate_key = f"{request.remote_addr or 'unknown'}|{email or quick_user_id}"
 
         allowed, retry_sec = check_login_rate_limit(rate_key)
         if not allowed:
@@ -110,7 +111,7 @@ def login():
                         error = 'Quick login is disabled over Wi-Fi. Enter email and password.'
                 elif email:
                     candidate = db.execute(
-                        'SELECT * FROM users WHERE email = ? AND status = "active" LIMIT 1',
+                        'SELECT * FROM users WHERE LOWER(email) = ? AND status = "active" LIMIT 1',
                         (email,),
                     ).fetchone()
                     if local_only:

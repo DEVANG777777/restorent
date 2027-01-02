@@ -148,20 +148,26 @@ app = create_app()
 
 def _open_five_role_tabs(port):
     """Wait until Flask is listening on localhost, then open 5 independent role tabs in browser."""
+    import http.client
     import threading
     import time
-    import urllib.request
     import webbrowser
 
     def _worker():
         base = f'http://127.0.0.1:{port}'
         deadline = time.time() + 15.0
         while time.time() < deadline:
+            conn = None
             try:
-                with urllib.request.urlopen(f'{base}/login', timeout=1):
-                    break
+                conn = http.client.HTTPConnection('127.0.0.1', port, timeout=1)
+                conn.request('GET', '/login')
+                conn.getresponse().read()
+                break
             except Exception:
                 time.sleep(0.15)
+            finally:
+                if conn is not None:
+                    conn.close()
         else:
             return
 

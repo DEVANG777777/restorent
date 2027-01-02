@@ -9,8 +9,11 @@
             <label for="date">Report Date</label>
             <input id="date" type="date" name="date" value="{{ date }}">
         </div>
-        <div style="align-self: end;">
+        <div style="align-self: end;" class="actions">
             <button class="btn btn-light" type="submit">Open Report</button>
+            <a class="btn" href="{{ url_for('main.reports_export', date=date) }}">
+                <span class="material-symbols-rounded g-icon-sm">download</span> Download CSV
+            </a>
         </div>
     </form>
 </section>

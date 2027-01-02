@@ -1,4 +1,5 @@
 import io
+import ipaddress
 import math
 import os
 from datetime import date, datetime
@@ -9,12 +10,16 @@ from werkzeug.security import generate_password_hash
 from database import get_db
 from helpers import (
     count_rows,
+    csv_download_response,
     current_user,
     first_day_of_month,
     format_dt,
     get_lan_ip,
     last_day_of_month,
     login_required,
+    normalize_email,
+    parse_iso_date,
+    parse_nonneg_float,
     role_required,
     sign_qr_table,
 )
@@ -34,7 +39,7 @@ def users():
         try:
             if action == 'create':
                 name = request.form.get('name', '').strip()
-                email = request.form.get('email', '').strip()
+                email = normalize_email(request.form.get('email', ''))
                 role = request.form.get('role', '')
                 password = request.form.get('password', '')
 
@@ -42,6 +47,8 @@ def users():
                     flash('Please fill all user details correctly.', 'error')
                 elif len(password) < 6:
                     flash('Password must be at least 6 characters.', 'error')
+                elif db.execute('SELECT id FROM users WHERE LOWER(email) = ? LIMIT 1', (email,)).fetchone():
+                    flash('Email address is already in use.', 'error')
                 else:
                     db.execute(
                         'INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)',
@@ -53,7 +60,7 @@ def users():
             elif action == 'update':
                 user_id = int(request.form.get('user_id', 0) or 0)
                 name = request.form.get('name', '').strip()
-                email = request.form.get('email', '').strip()
+                email = normalize_email(request.form.get('email', ''))
                 role = request.form.get('role', '')
                 new_password = request.form.get('password', '')
 
@@ -63,6 +70,8 @@ def users():
                     flash('You cannot change your own role.', 'error')
                 elif len(new_password) > 0 and len(new_password) < 6:
                     flash('Password must be at least 6 characters.', 'error')
+                elif db.execute('SELECT id FROM users WHERE LOWER(email) = ? AND id != ? LIMIT 1', (email, user_id)).fetchone():
+                    flash('Email address is already in use.', 'error')
                 else:
                     existing_target = db.execute('SELECT role, status FROM users WHERE id = ? LIMIT 1', (user_id,)).fetchone()
                     other_admins = count_rows(
@@ -229,9 +238,9 @@ def menu():
             elif action == 'item':
                 category_id = int(request.form.get('category_id', 0) or 0)
                 item_name = request.form.get('item_name', '').strip()
-                price = float(request.form.get('price', 0) or 0)
+                price = parse_nonneg_float(request.form.get('price', ''))
                 is_veg = 1 if request.form.get('is_veg', '1') == '1' else 0
-                if category_id <= 0 or not item_name or price <= 0:
+                if category_id <= 0 or not item_name or price is None or price <= 0:
                     flash('Please enter valid item details.', 'error')
                 else:
                     db.execute(
@@ -259,9 +268,9 @@ def menu():
                 item_id = int(request.form.get('item_id', 0) or 0)
                 category_id = int(request.form.get('category_id', 0) or 0)
                 item_name = request.form.get('item_name', '').strip()
-                price = float(request.form.get('price', 0) or 0)
+                price = parse_nonneg_float(request.form.get('price', ''))
                 is_veg = 1 if str(request.form.get('is_veg', '1')) == '1' else 0
-                if item_id <= 0 or category_id <= 0 or not item_name or price <= 0:
+                if item_id <= 0 or category_id <= 0 or not item_name or price is None or price <= 0:
                     flash('Please enter valid menu item details.', 'error')
                 else:
                     db.execute(
@@ -323,11 +332,11 @@ def staff():
                 full_name = request.form.get('full_name', '').strip()
                 role = request.form.get('role', '').strip()
                 phone = request.form.get('phone', '').strip()
-                joining_date = request.form.get('joining_date') or date.today().isoformat()
-                basic_salary = float(request.form.get('basic_salary', 0) or 0)
+                joining_date, ok_join = parse_iso_date(request.form.get('joining_date'), fallback=date.today().isoformat())
+                basic_salary = parse_nonneg_float(request.form.get('basic_salary', ''))
 
-                if not full_name or not role or basic_salary < 0:
-                    flash('Please enter valid staff details.', 'error')
+                if not full_name or not role or not ok_join or basic_salary is None:
+                    flash('Please enter valid staff details and date.', 'error')
                 else:
                     db.execute(
                         """
@@ -344,11 +353,11 @@ def staff():
                 full_name = request.form.get('full_name', '').strip()
                 role = request.form.get('role', '').strip()
                 phone = request.form.get('phone', '').strip()
-                joining_date = request.form.get('joining_date') or date.today().isoformat()
-                basic_salary = float(request.form.get('basic_salary', 0) or 0)
+                joining_date, ok_join = parse_iso_date(request.form.get('joining_date'), fallback=date.today().isoformat())
+                basic_salary = parse_nonneg_float(request.form.get('basic_salary', ''))
 
-                if staff_id <= 0 or not full_name or not role or basic_salary < 0:
-                    flash('Please enter valid staff details.', 'error')
+                if staff_id <= 0 or not full_name or not role or not ok_join or basic_salary is None:
+                    flash('Please enter valid staff details and date.', 'error')
                 else:
                     db.execute(
                         """
@@ -425,21 +434,45 @@ def attendance():
             elif key.startswith('overtime_hours[') and key.endswith(']'):
                 try:
                     sid = int(key[15:-1])
-                    overtimes[sid] = max(0.0, float(val or 0))
+                    ot_val = parse_nonneg_float(val or 0, default=0.0, cap=24.0)
+                    if ot_val is not None:
+                        overtimes[sid] = ot_val
                 except ValueError:
                     continue
 
+        att_month_start = first_day_of_month(att_date[:7])
+        paid_sids = {
+            int(r['staff_id'])
+            for r in db.execute(
+                'SELECT staff_id FROM salary_records WHERE salary_month = ? AND status = "paid"',
+                (att_month_start,),
+            ).fetchall()
+        }
+        blocked_paid = []
+
         try:
             for sid, status in statuses.items():
+                if status != '' and status not in ('present', 'absent', 'half_day', 'leave'):
+                    continue
+                ot = overtimes.get(sid, 0.0)
+                if sid in paid_sids:
+                    prev_att = db.execute(
+                        'SELECT status, overtime_hours FROM attendance WHERE staff_id = ? AND attendance_date = ? LIMIT 1',
+                        (sid, att_date),
+                    ).fetchone()
+                    prev_status = prev_att['status'] if prev_att else ''
+                    prev_ot = float(prev_att['overtime_hours']) if prev_att else 0.0
+                    if status == prev_status and (status == '' or abs(ot - prev_ot) <= 0.01):
+                        continue
+                    s_row = db.execute('SELECT full_name FROM staff WHERE id = ? LIMIT 1', (sid,)).fetchone()
+                    blocked_paid.append(s_row['full_name'] if s_row else f'Staff #{sid}')
+                    continue
                 if status == '':
                     db.execute(
                         'DELETE FROM attendance WHERE staff_id = ? AND attendance_date = ?',
                         (sid, att_date),
                     )
                     continue
-                if status not in ('present', 'absent', 'half_day', 'leave'):
-                    continue
-                ot = overtimes.get(sid, 0.0)
                 db.execute(
                     """
                     INSERT INTO attendance (staff_id, attendance_date, status, overtime_hours)
@@ -451,9 +484,18 @@ def attendance():
                     (sid, att_date, status, ot),
                 )
             db.commit()
+            if blocked_paid and len(statuses) == 1:
+                msg_lock = f"Attendance locked: salary already Paid for {', '.join(blocked_paid)}."
+                if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                    return jsonify({'ok': False, 'msg': msg_lock}), 400
+                flash(msg_lock, 'error')
+                return redirect(url_for('admin.attendance', date=att_date))
             if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
                 return jsonify({'ok': True})
-            flash('Attendance saved.', 'success')
+            if blocked_paid:
+                flash(f"Saved others, but locked for already Paid salary: {', '.join(blocked_paid)}.", 'error')
+            else:
+                flash('Attendance saved.', 'success')
         except Exception:
             db.rollback()
             if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
@@ -578,19 +620,25 @@ def _is_salary_stale(record, summary, monthly_basic):
 @role_required('master_admin', 'manager')
 def salary():
     db = get_db()
-    month = request.args.get('month') or datetime.now().strftime('%Y-%m')
+    raw_month = request.args.get('month') or datetime.now().strftime('%Y-%m')
+    month_start = first_day_of_month(raw_month)
+    month = month_start[:7]
 
     if request.method == 'POST':
         action = request.form.get('action', '')
-        month = request.form.get('month') or datetime.now().strftime('%Y-%m')
-        month_start = first_day_of_month(month)
+        raw_post_month = request.form.get('month') or datetime.now().strftime('%Y-%m')
+        month_start = first_day_of_month(raw_post_month)
+        month = month_start[:7]
 
         try:
             if action == 'generate':
                 staff_id = int(request.form.get('staff_id', 0) or 0)
-                bonus = max(0.0, float(request.form.get('bonus', 0) or 0))
-                advance = max(0.0, float(request.form.get('advance', 0) or 0))
-                extra_deductions = max(0.0, float(request.form.get('deductions', 0) or 0))
+                bonus = parse_nonneg_float(request.form.get('bonus'), default=0.0)
+                advance = parse_nonneg_float(request.form.get('advance'), default=0.0)
+                extra_deductions = parse_nonneg_float(request.form.get('deductions'), default=0.0)
+                if bonus is None or advance is None or extra_deductions is None:
+                    flash('Enter valid finite numbers for bonus, advance, and deductions.', 'error')
+                    return redirect(url_for('admin.salary', month=month))
 
                 existing_rec = db.execute(
                     'SELECT status FROM salary_records WHERE staff_id = ? AND salary_month = ? LIMIT 1',
@@ -723,18 +771,85 @@ def salary():
     return render_template('admin/salary.html', page_title='Salary Management', month=month, staff_cards=staff_cards)
 
 
+@admin_bp.route('/salary/export')
+@login_required
+@role_required('master_admin', 'manager')
+def salary_export():
+    db = get_db()
+    month_start = first_day_of_month(request.args.get('month') or datetime.now().strftime('%Y-%m'))
+    month = month_start[:7]
+    month_end = last_day_of_month(month_start)
+    staff_list = db.execute(
+        """
+        SELECT * FROM staff
+        WHERE status = "active"
+           OR id IN (SELECT staff_id FROM salary_records WHERE salary_month = ?)
+           OR id IN (SELECT staff_id FROM attendance WHERE attendance_date BETWEEN ? AND ?)
+        ORDER BY status, full_name
+        """,
+        (month_start, month_start, month_end),
+    ).fetchall()
+
+    rows = [[
+        'Staff Name', 'Role', 'Staff Status', 'Month', 'Monthly Basic',
+        'Marked Days', 'Present Days', 'Paid Leave Days', 'Absent/Unpaid Days',
+        'Overtime Hours', 'Earned Basic', 'Overtime Amount', 'Bonus',
+        'Advance', 'Extra Deductions', 'Net Salary', 'Payroll Status', 'Paid At',
+    ]]
+    for row in staff_list:
+        summary = _salary_summary(row['id'], month)
+        rec = db.execute(
+            'SELECT * FROM salary_records WHERE staff_id = ? AND salary_month = ? LIMIT 1',
+            (row['id'], month_start),
+        ).fetchone()
+        rows.append([
+            row['full_name'],
+            row['role'],
+            row['status'],
+            month,
+            f"{float(row['basic_salary']):.2f}",
+            summary['marked_days'],
+            summary['present_days'],
+            summary['paid_leave_days'],
+            summary['unpaid_days'],
+            summary['overtime_hours'],
+            f"{float(rec['basic_salary']):.2f}" if rec else '0.00',
+            f"{float(rec['overtime_amount']):.2f}" if rec else '0.00',
+            f"{float(rec['bonus']):.2f}" if rec else '0.00',
+            f"{float(rec['advance']):.2f}" if rec else '0.00',
+            f"{float(rec['deductions']):.2f}" if rec else '0.00',
+            f"{float(rec['net_salary']):.2f}" if rec else '0.00',
+            rec['status'] if rec else 'not_calculated',
+            (rec['paid_at'] or '') if rec else '',
+        ])
+    return csv_download_response(f'smart_restaurant_salary_{month}.csv', rows)
+
+
+def _is_loopback_or_unspecified(hostname):
+    clean = (hostname or '').strip().lower()
+    if clean in ('127.0.0.1', 'localhost', '::1'):
+        return True
+    try:
+        ip = ipaddress.ip_address(clean)
+        return bool(ip.is_loopback or ip.is_unspecified)
+    except ValueError:
+        return False
+
+
 def _qr_base_url():
-    """Resolve a phone-reachable base URL (preferring explicit override or LAN IP over localhost)."""
+    """Resolve a phone-reachable base URL (preferring validated override or LAN IP over localhost)."""
     explicit = (request.args.get('host') or os.environ.get('APP_PUBLIC_URL') or '').strip().rstrip('/')
     if explicit:
         if '://' not in explicit:
             explicit = f'{request.scheme}://{explicit}'
-        return explicit
+        parsed_exp = urlparse(explicit)
+        if parsed_exp.scheme in ('http', 'https') and parsed_exp.netloc and not parsed_exp.username and not parsed_exp.password:
+            return urlunparse((parsed_exp.scheme, parsed_exp.netloc, parsed_exp.path.rstrip('/'), '', '', '')).rstrip('/')
 
     raw_base = request.host_url.rstrip('/')
     parsed = urlparse(raw_base)
     hostname = (parsed.hostname or '').lower()
-    if hostname in ('127.0.0.1', 'localhost', '::1', '0.0.0.0'):
+    if _is_loopback_or_unspecified(hostname):
         lan_ip = get_lan_ip()
         if lan_ip:
             netloc = f'{lan_ip}:{parsed.port}' if parsed.port else lan_ip
@@ -747,11 +862,18 @@ def _qr_base_url():
 @role_required('master_admin', 'manager', 'waiter')
 def qr_menu():
     tables_rows = get_db().execute('SELECT * FROM restaurant_tables ORDER BY table_number').fetchall()
+    raw_host_arg = request.args.get('host', '').strip()
+    if raw_host_arg:
+        probe = raw_host_arg if '://' in raw_host_arg else f'{request.scheme}://{raw_host_arg}'
+        p_probe = urlparse(probe)
+        if p_probe.scheme not in ('http', 'https') or not p_probe.netloc:
+            flash('Invalid host URL ignored. Enter a valid IP:Port or http(s) URL.', 'error')
+            raw_host_arg = ''
     base_url = _qr_base_url()
     lan_ip = get_lan_ip()
     raw_host = (urlparse(request.host_url).hostname or '').lower()
     is_localhost = raw_host in ('127.0.0.1', 'localhost', '::1')
-    host_override = request.args.get('host', '').strip() or None
+    host_override = raw_host_arg or None
     qr_cards = []
     for t in tables_rows:
         sig = sign_qr_table(t['id'])
@@ -778,6 +900,9 @@ def qr_menu():
 @login_required
 @role_required('master_admin', 'manager', 'waiter')
 def qr_code(table_id):
+    exists = get_db().execute('SELECT id FROM restaurant_tables WHERE id = ? LIMIT 1', (table_id,)).fetchone()
+    if not exists:
+        return 'Table not found', 404
     base_url = _qr_base_url()
     sig = sign_qr_table(table_id)
     menu_url = f"{base_url}/public/menu?table_id={table_id}&sig={sig}"
@@ -805,39 +930,41 @@ def activity_log():
     db = get_db()
     filter_action = request.args.get('action', '').strip()
     filter_user = request.args.get('user', '').strip()
-    filter_date = request.args.get('date', '').strip()
+    filter_date, ok_filter_date = parse_iso_date(request.args.get('date'), fallback='')
+    if not ok_filter_date:
+        flash('Invalid date filter ignored.', 'error')
     try:
         page = max(1, int(request.args.get('page', 1) or 1))
     except ValueError:
         page = 1
 
     per_page = 30
+    filter_user_like = f'%{filter_user}%' if filter_user else ''
+
+    total_rows = count_rows(
+        """
+        SELECT COUNT(*) FROM activity_logs
+        WHERE (? = '' OR action = ?)
+          AND (? = '' OR user_name LIKE ?)
+          AND (? = '' OR DATE(created_at) = ?)
+        """,
+        (filter_action, filter_action, filter_user, filter_user_like, filter_date, filter_date),
+    )
+    total_pages = int(math.ceil(total_rows / per_page)) if total_rows > 0 else 0
+    if total_pages > 0 and page > total_pages:
+        page = total_pages
     offset = (page - 1) * per_page
 
-    where = []
-    params = []
-    if filter_action:
-        where.append('action = ?')
-        params.append(filter_action)
-    if filter_user:
-        where.append('user_name LIKE ?')
-        params.append(f'%{filter_user}%')
-    if filter_date:
-        where.append('DATE(created_at) = ?')
-        params.append(filter_date)
-
-    where_sql = f"WHERE {' AND '.join(where)}" if where else ''
-    total_rows = count_rows(f'SELECT COUNT(*) FROM activity_logs {where_sql}', tuple(params))
-    total_pages = int(math.ceil(total_rows / per_page)) if total_rows > 0 else 0
-
     rows = db.execute(
-        f"""
+        """
         SELECT * FROM activity_logs
-        {where_sql}
+        WHERE (? = '' OR action = ?)
+          AND (? = '' OR user_name LIKE ?)
+          AND (? = '' OR DATE(created_at) = ?)
         ORDER BY created_at DESC, id DESC
         LIMIT ? OFFSET ?
         """,
-        tuple(params) + (per_page, offset),
+        (filter_action, filter_action, filter_user, filter_user_like, filter_date, filter_date, per_page, offset),
     ).fetchall()
 
     actions = [

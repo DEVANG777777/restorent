@@ -4,6 +4,7 @@ from database import get_db
 from helpers import (
     append_order_note,
     consume_request_nonce,
+    fetch_active_menu_items,
     is_lan_or_local_request,
     is_local_request,
     log_activity,
@@ -41,6 +42,9 @@ def menu():
     if not is_lan_or_local_request():
         qr_valid = False
         order_error = 'QR ordering is only available while connected to the restaurant Wi-Fi.'
+    elif (table_id > 0 or table_param) and not table:
+        qr_valid = False
+        order_error = 'Table not found. Please scan a valid table QR code.'
     elif table and (not is_local_request() or sig):
         if not verify_qr_table(table_id, sig):
             qr_valid = False
@@ -84,18 +88,7 @@ def menu():
             elif not selected:
                 order_error = 'Please select at least one item.'
             else:
-                placeholders = ','.join(['?'] * len(selected))
-                valid_items = db.execute(
-                    f"""
-                    SELECT menu_items.*
-                    FROM menu_items
-                    INNER JOIN categories ON categories.id = menu_items.category_id
-                    WHERE menu_items.id IN ({placeholders})
-                    AND menu_items.is_available = 1
-                    AND categories.status = "active"
-                    """,
-                    tuple(selected.keys()),
-                ).fetchall()
+                valid_items = fetch_active_menu_items(selected.keys())
 
                 if len(valid_items) != len(selected):
                     order_error = 'One or more selected items are currently unavailable. Please review the menu and try again.'

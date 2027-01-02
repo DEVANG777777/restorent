@@ -42,6 +42,7 @@ def index():
                     )
                     if order['status'] not in ('bill_pending', 'paid'):
                         db.execute('UPDATE orders SET status = "served" WHERE id = ?', (order_id,))
+                    sync_table_status(order['table_id'])
                     msg = 'Order marked as served.'
 
                 elif status == 'cancel_item':
@@ -70,15 +71,16 @@ def index():
                         msg = 'Last item cancelled; order closed.'
                     else:
                         subtotal = round(float(rem_count_row[1]), 2)
-                        total = round(max(0.0, subtotal - float(order['discount']) + float(order['tax'])), 2)
+                        kept_discount = min(float(order['discount']), subtotal)
+                        total = round(max(0.0, subtotal - kept_discount + float(order['tax'])), 2)
                         unserved_rem = db.execute(
                             'SELECT COUNT(*) FROM order_items WHERE order_id = ? AND status != "served"',
                             (order_id,),
                         ).fetchone()[0]
                         next_st = order['status'] if order['status'] == 'bill_pending' else ('preparing' if unserved_rem > 0 else 'served')
                         db.execute(
-                            'UPDATE orders SET subtotal = ?, total = ?, status = ? WHERE id = ?',
-                            (subtotal, total, next_st, order_id),
+                            'UPDATE orders SET subtotal = ?, discount = ?, total = ?, status = ? WHERE id = ?',
+                            (subtotal, kept_discount, total, next_st, order_id),
                         )
                         sync_table_status(order['table_id'])
                         msg = 'Unserved item cancelled.'
@@ -105,11 +107,12 @@ def index():
                             (order_id,),
                         ).fetchone()
                         subtotal = round(float(sub_row[0]), 2) if sub_row else 0.0
-                        total = round(max(0.0, subtotal - float(order['discount']) + float(order['tax'])), 2)
+                        kept_discount = min(float(order['discount']), subtotal)
+                        total = round(max(0.0, subtotal - kept_discount + float(order['tax'])), 2)
                         kept_status = 'bill_pending' if order['status'] == 'bill_pending' else 'served'
                         db.execute(
-                            'UPDATE orders SET subtotal = ?, total = ?, status = ? WHERE id = ?',
-                            (subtotal, total, kept_status, order_id),
+                            'UPDATE orders SET subtotal = ?, discount = ?, total = ?, status = ? WHERE id = ?',
+                            (subtotal, kept_discount, total, kept_status, order_id),
                         )
                         sync_table_status(order['table_id'])
                         msg = 'Unserved items cancelled; served food kept on bill.'
@@ -180,7 +183,7 @@ def item_status():
         db = get_db()
         row = db.execute(
             """
-            SELECT oi.id, oi.order_id, oi.status AS item_status, o.status AS order_status
+            SELECT oi.id, oi.order_id, oi.status AS item_status, o.status AS order_status, o.table_id
             FROM order_items oi
             INNER JOIN orders o ON o.id = oi.order_id
             WHERE oi.id = ?
@@ -199,8 +202,9 @@ def item_status():
 
         all_items = db.execute('SELECT status FROM order_items WHERE order_id = ?', (row['order_id'],)).fetchall()
         statuses = [r['status'] for r in all_items]
+        all_served = bool(statuses and all(s == 'served' for s in statuses))
         next_order_status = row['order_status']
-        if statuses and all(s == 'served' for s in statuses):
+        if all_served:
             if row['order_status'] in ('pending', 'preparing'):
                 next_order_status = 'served'
                 db.execute('UPDATE orders SET status = "served" WHERE id = ?', (row['order_id'],))
@@ -208,8 +212,15 @@ def item_status():
             next_order_status = 'preparing'
             db.execute('UPDATE orders SET status = "preparing" WHERE id = ?', (row['order_id'],))
 
+        table_status = sync_table_status(row['table_id'])
         db.commit()
-        return jsonify({'ok': True, 'status': status, 'order_status': next_order_status})
+        return jsonify({
+            'ok': True,
+            'status': status,
+            'order_status': next_order_status,
+            'all_served': all_served,
+            'table_status': table_status,
+        })
     except Exception:
         return jsonify({'ok': False, 'msg': 'DB error'}), 500
 

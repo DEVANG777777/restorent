@@ -1,10 +1,11 @@
 import ctypes
+import http.client
 import os
 import socket
 import sys
 import threading
 import time
-import urllib.request
+from urllib.parse import urlparse
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 if BASE_DIR not in sys.path:
@@ -46,13 +47,23 @@ def find_free_port(preferred=5000):
 
 def wait_for_server(url, timeout=8.0):
     """Wait briefly until the local Flask server accepts connections."""
+    parsed = urlparse(url)
+    host = parsed.hostname or '127.0.0.1'
+    port = parsed.port or 5000
+    path = parsed.path or '/login'
     deadline = time.time() + timeout
     while time.time() < deadline:
+        conn = None
         try:
-            with urllib.request.urlopen(url, timeout=1):
-                return True
+            conn = http.client.HTTPConnection(host, port, timeout=1)
+            conn.request('GET', path)
+            conn.getresponse().read()
+            return True
         except Exception:
             time.sleep(0.08)
+        finally:
+            if conn is not None:
+                conn.close()
     return False
 
 

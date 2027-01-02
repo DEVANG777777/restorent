@@ -67,7 +67,7 @@
                     <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
                         <div class="search-input-wrap" style="min-width:120px;">
                             <span class="material-symbols-rounded g-icon-sm search-icon">search</span>
-                            <input type="text" id="qrSearch" placeholder="Search..." oninput="qrFilter()">
+                            <input type="text" id="qrSearch" placeholder="Search..." oninput="qrFilter()" onkeydown="if(event.key==='Enter'){event.preventDefault();}">
                         </div>
                         <button type="button" onclick="qrVeg('all')"    class="veg-filter-btn active" data-f="all">All</button>
                         <button type="button" onclick="qrVeg('veg')"    class="veg-filter-btn"        data-f="veg"><span class="veg-dot veg" style="margin-right:4px;"></span> Veg</button>
@@ -160,7 +160,10 @@ function qrTap(el) {
     qrChange(el.dataset.id, 1);
 }
 function qrChange(id, d) {
-    qrQty[id] = Math.min(MAX_QR_QTY, Math.max(0, (qrQty[id] || 0) + d));
+    var prev = qrQty[id] || 0;
+    var next = Math.min(MAX_QR_QTY, Math.max(0, prev + d));
+    var hitCap = (d > 0 && prev >= MAX_QR_QTY);
+    qrQty[id] = next;
     document.getElementById('qr_qty_' + id).value     = qrQty[id];
     document.getElementById('qr_qty_display_' + id).textContent = qrQty[id];
     var counter = document.getElementById('qr_counter_' + id);
@@ -170,8 +173,14 @@ function qrChange(id, d) {
     else                { counter.style.display='none'; hint.style.display='flex'; card.classList.remove('tap-selected'); }
     var total = Object.values(qrQty).reduce(function(a,b){return a+b;},0);
     var bar   = document.getElementById('qrSummaryBar');
-    if (total > 0) { bar.style.display='flex'; document.getElementById('qrSummaryText').textContent = total + ' item' + (total!==1?'s':'') + ' selected'; }
-    else           { bar.style.display='none'; }
+    if (total > 0) {
+        bar.style.display='flex';
+        var msg = total + ' item' + (total!==1?'s':'') + ' selected';
+        if (hitCap) msg += ' (Max ' + MAX_QR_QTY + ' per item via QR)';
+        document.getElementById('qrSummaryText').textContent = msg;
+    } else {
+        bar.style.display='none';
+    }
 }
 function qrFilter() {
     var q = document.getElementById('qrSearch').value.toLowerCase();

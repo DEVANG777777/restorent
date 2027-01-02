@@ -3,9 +3,15 @@
 {% block content %}
 <h1 class="page-title">Kitchen Panel</h1>
 
-<!-- Feature 4: Auto-refresh countdown bar -->
-<div class="kitchen-refresh-bar">
-    <span class="material-symbols-rounded g-icon-sm">sync</span> Auto-refreshing in <strong id="kitchenCountdown">30</strong>s
+<!-- Feature 4: Auto-refresh countdown bar + Gentle Sound Alert -->
+<div class="kitchen-refresh-bar" style="justify-content:space-between;flex-wrap:wrap;">
+    <span style="display:inline-flex;align-items:center;gap:8px;">
+        <span class="material-symbols-rounded g-icon-sm">sync</span> Auto-refreshing in <strong id="kitchenCountdown">30</strong>s
+    </span>
+    <button type="button" id="kitchenSoundBtn" class="btn btn-sm btn-light" onclick="toggleKitchenSound()" style="min-height:30px;padding:4px 12px;">
+        <span class="material-symbols-rounded g-icon-xs" id="kitchenSoundIcon">notifications_active</span>
+        <span id="kitchenSoundText">Sound Alert: ON</span>
+    </button>
 </div>
 
 {% if not orders %}
@@ -130,11 +136,67 @@ function tickItem(itemId, btn) {
                 badge.textContent = nextStatus === 'served' ? 'Served' : 'Preparing';
                 badge.className   = 'badge ' + (nextStatus === 'served' ? 'badge-success' : 'badge-warning');
             }
-            if (data.order_status === 'served') {
+            if (data.all_served || data.order_status === 'served') {
                 location.reload();
             }
-        });
+        }).catch(function() {});
 }
+
+/* Kitchen New-Order / Add-on Sound Alert */
+var SOUND_KEY = 'sr_kitchen_sound_v1';
+var SIG_KEY = 'sr_kitchen_sig_v1';
+var CURRENT_SIG = "{% for o in orders %}{{ o.id }}:{{ o['items']|length }};{% endfor %}";
+
+function isKitchenSoundOn() {
+    return localStorage.getItem(SOUND_KEY) !== 'off';
+}
+
+function updateKitchenSoundBtn() {
+    var on = isKitchenSoundOn();
+    var icon = document.getElementById('kitchenSoundIcon');
+    var txt = document.getElementById('kitchenSoundText');
+    if (icon) icon.textContent = on ? 'notifications_active' : 'notifications_off';
+    if (txt) txt.textContent = on ? 'Sound Alert: ON' : 'Sound Alert: OFF';
+}
+
+function playKitchenChime() {
+    try {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        var ctx = new Ctx();
+        [660, 880].forEach(function(freq, idx) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.14);
+            osc.stop(ctx.currentTime + idx * 0.14 + 0.19);
+        });
+    } catch (e) {}
+}
+
+function toggleKitchenSound() {
+    var next = isKitchenSoundOn() ? 'off' : 'on';
+    localStorage.setItem(SOUND_KEY, next);
+    updateKitchenSoundBtn();
+    if (next === 'on') playKitchenChime();
+}
+
+updateKitchenSoundBtn();
+(function checkNewOrdersChime() {
+    var prevSig = sessionStorage.getItem(SIG_KEY);
+    if (prevSig !== null && CURRENT_SIG && prevSig !== CURRENT_SIG && isKitchenSoundOn()) {
+        var prevParts = prevSig.split(';').filter(Boolean);
+        var curParts = CURRENT_SIG.split(';').filter(Boolean);
+        var hasNew = curParts.some(function(part) { return prevParts.indexOf(part) === -1; });
+        if (hasNew) playKitchenChime();
+    }
+    sessionStorage.setItem(SIG_KEY, CURRENT_SIG);
+})();
 
 /* Auto-refresh */
 var refreshTimer = setTimeout(function() { location.reload(); }, 30000);

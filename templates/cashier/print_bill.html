@@ -69,23 +69,23 @@
     <table>
         <tr>
             <td>Subtotal</td>
-            <td class="right">₹{{ '%.2f'|format(order.subtotal) }}</td>
+            <td class="right">Rs. {{ '%.2f'|format(order.subtotal) }}</td>
         </tr>
         {% if order.discount > 0 %}
         <tr>
             <td>Discount</td>
-            <td class="right">-₹{{ '%.2f'|format(order.discount) }}</td>
+            <td class="right">-Rs. {{ '%.2f'|format(order.discount) }}</td>
         </tr>
         {% endif %}
         {% if order.tax > 0 %}
         <tr>
             <td>Tax</td>
-            <td class="right">+₹{{ '%.2f'|format(order.tax) }}</td>
+            <td class="right">+Rs. {{ '%.2f'|format(order.tax) }}</td>
         </tr>
         {% endif %}
         <tr class="total-row">
             <td>TOTAL</td>
-            <td class="right">₹{{ '%.2f'|format(effective_total) }}</td>
+            <td class="right">Rs. {{ '%.2f'|format(effective_total) }}</td>
         </tr>
     </table>
 
@@ -93,7 +93,7 @@
     <div class="divider"></div>
     <div class="bold">Payment</div>
     {% for pay in payments %}
-    <div>{{ pay.payment_mode|upper }} : ₹{{ '%.2f'|format(pay.amount) }}</div>
+    <div>{{ pay.payment_mode|upper }} : Rs. {{ '%.2f'|format(pay.amount) }}</div>
     {% endfor %}
     {% endif %}
 
@@ -111,9 +111,21 @@
     </div>
 
     <div class="print-btn no-print">
-        <button style="padding:8px 20px;background:#d62828;color:#fff;border:0;border-radius:6px;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:6px;" onclick="window.print()"><span class="material-symbols-rounded" style="font-size:16px;">print</span> Print Bill</button>
+        <button style="padding:8px 20px;background:#d62828;color:#fff;border:0;border-radius:6px;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:6px;" onclick="printBill()"><span class="material-symbols-rounded" style="font-size:16px;">print</span> Print Bill</button>
         <a style="padding:8px 16px;background:#f3f4f6;border:1px solid #d1d5db;color:#111827;border-radius:6px;text-decoration:none;font-size:14px;display:inline-flex;align-items:center;" href="{{ url_for('cashier.index') }}">Back</a>
     </div>
-    <script>window.onload = function() { window.print(); };</script>
+    <script>
+    function printBill() {
+        if (window.AndroidPrint && window.AndroidPrint.printHtml) {
+            window.AndroidPrint.printHtml(document.documentElement.outerHTML);
+            return;
+        }
+        window.print();
+    }
+    window.onload = function() {
+        if (window.AndroidPrint && window.AndroidPrint.printHtml) return;
+        window.print();
+    };
+    </script>
 </body>
 </html>

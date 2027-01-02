@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 from flask import Blueprint, flash, render_template, request
 from database import get_db
-from helpers import can_access, count_rows, login_required, role_required
+from helpers import can_access, count_rows, csv_download_response, login_required, money, parse_iso_date, role_required
 
 main_bp = Blueprint('main', __name__)
 
@@ -73,7 +73,7 @@ def dashboard():
         bar_h = max(bar_h, 2)
         y = chart_h - bar_h
         fill = 'url(#barGrad)' if rev['total'] > 0 else 'var(--surface-subtle)'
-        label = f"₹{rev['total']:,.0f}" if rev['total'] > 0 else ''
+        label = f"Rs. {rev['total']:,.0f}" if rev['total'] > 0 else ''
         chart_bars.append({
             'x': x,
             'y': y,
@@ -94,13 +94,8 @@ def dashboard():
     )
 
 
-@main_bp.route('/reports')
-@login_required
-@role_required('master_admin', 'manager', 'cashier')
-def reports():
-    report_date = request.args.get('date') or date.today().isoformat()
+def _reports_payload(report_date):
     db = get_db()
-
     sales_row = db.execute(
         'SELECT COALESCE(SUM(amount), 0) FROM payments WHERE DATE(paid_at) = ?',
         (report_date,),
@@ -157,6 +152,17 @@ def reports():
         """,
         (report_date,),
     ).fetchone()
+    return total_sales, paid_orders, active_orders, top_items, waiter_reports, qr_report
+
+
+@main_bp.route('/reports')
+@login_required
+@role_required('master_admin', 'manager', 'cashier')
+def reports():
+    report_date, ok_date = parse_iso_date(request.args.get('date'), fallback=date.today().isoformat())
+    if not ok_date:
+        flash('Invalid report date format. Showing today.', 'error')
+    total_sales, paid_orders, active_orders, top_items, waiter_reports, qr_report = _reports_payload(report_date)
 
     return render_template(
         'reports.html',
@@ -169,3 +175,30 @@ def reports():
         waiter_reports=waiter_reports,
         qr_report=qr_report,
     )
+
+
+@main_bp.route('/reports/export')
+@login_required
+@role_required('master_admin', 'manager', 'cashier')
+def reports_export():
+    report_date, _ = parse_iso_date(request.args.get('date'), fallback=date.today().isoformat())
+    total_sales, paid_orders, active_orders, top_items, waiter_reports, qr_report = _reports_payload(report_date)
+
+    rows = [
+        ['Smart Restaurant Daily Report', report_date],
+        [],
+        ['Metric', 'Value'],
+        ['Total Sales', money(total_sales)],
+        ['Paid Orders', paid_orders],
+        ['Active Orders Now', active_orders],
+        [],
+        ['Top Items', 'Quantity', 'Amount'],
+    ]
+    for item in top_items:
+        rows.append([item['item_name'], item['total_qty'], f"{float(item['total_amount']):.2f}"])
+    rows.extend([[], ['Waiter Performance', 'Orders', 'Sales']])
+    for w in waiter_reports:
+        rows.append([w['name'], w['order_count'], f"{float(w['sales']):.2f}"])
+    if qr_report:
+        rows.append(['QR Self-Orders', qr_report['order_count'], f"{float(qr_report['sales']):.2f}"])
+    return csv_download_response(f'smart_restaurant_report_{report_date}.csv', rows)

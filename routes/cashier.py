@@ -7,6 +7,7 @@ from helpers import (
     login_required,
     money,
     order_payable_total,
+    parse_nonneg_float,
     role_required,
     sync_table_status,
 )
@@ -45,9 +46,16 @@ def index():
                             return redirect(url_for('cashier.index'))
                     except ValueError:
                         pass
-                discount = max(0.0, float(request.form.get('discount') or 0))
-                tax = max(0.0, float(request.form.get('tax') or 0))
-                total = round(max(0.0, float(order['subtotal']) - discount + tax), 2)
+                discount = parse_nonneg_float(request.form.get('discount'), default=0.0)
+                tax = parse_nonneg_float(request.form.get('tax'), default=0.0)
+                if discount is None or tax is None:
+                    flash('Enter valid finite numbers for discount and tax.', 'error')
+                    return redirect(url_for('cashier.index'))
+                subtotal = round(float(order['subtotal']), 2)
+                if discount > subtotal:
+                    flash('Discount cannot exceed order subtotal.', 'error')
+                    return redirect(url_for('cashier.index'))
+                total = round(max(0.0, subtotal - discount + tax), 2)
                 cur = db.execute(
                     """
                     UPDATE orders
@@ -108,7 +116,7 @@ def index():
                 if new_table_status == 'free':
                     flash('Payment completed and table is free.', 'success')
                 else:
-                    flash('Payment completed. Other active orders remain on this table.', 'success')
+                    flash('Payment completed. Table remains occupied for remaining orders/items.', 'success')
         except Exception:
             db.rollback()
             flash('Unable to process bill.', 'error')

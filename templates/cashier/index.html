@@ -11,7 +11,7 @@
     <section class="grid grid-2">
         {% for order in orders %}
             <div class="card">
-                <h2>{{ order.table_number }}</h2>
+                <h2>Table {{ order.table_number }}</h2>
                 <p>
                     <strong>{{ order.order_number }}</strong>
                     <span class="badge {{ badge_class(order.status) }}">
@@ -77,10 +77,10 @@
                         </select>
                         <!-- Feature 8: Change Calculator -->
                         <div class="change-calc" id="change_calc_{{ order.id }}">
-                            <input type="number" step="0.01" min="0" placeholder="Cash received ₹"
+                            <input type="number" step="0.01" min="0" placeholder="Cash received (Rs.)"
                                    id="cash_received_{{ order.id }}"
                                    oninput="calcChange({{ order.id }}, {{ order.effective_total }})"
-                                   style="max-width:140px;">
+                                   style="max-width:160px;">
                             <span class="change-result" id="change_result_{{ order.id }}"></span>
                         </div>
                         <button class="btn" type="submit">Complete Payment</button>
@@ -116,10 +116,10 @@ function calcChange(orderId, total) {
     var el       = document.getElementById('change_result_' + orderId);
     if (received <= 0) { el.textContent = ''; return; }
     if (change < 0) {
-        el.innerHTML    = '<span class="material-symbols-rounded g-icon-sm" style="margin-right:4px;">warning</span>Short by ₹' + Math.abs(change).toFixed(2);
+        el.innerHTML    = '<span class="material-symbols-rounded g-icon-sm" style="margin-right:4px;">warning</span>Short by Rs. ' + Math.abs(change).toFixed(2);
         el.style.color  = 'var(--danger-ink)';
     } else {
-        el.innerHTML    = '<span class="material-symbols-rounded g-icon-sm" style="margin-right:4px;">check_circle</span>Change: ₹' + change.toFixed(2);
+        el.innerHTML    = '<span class="material-symbols-rounded g-icon-sm" style="margin-right:4px;">check_circle</span>Change: Rs. ' + change.toFixed(2);
         el.style.color  = 'var(--success-ink)';
     }
 }

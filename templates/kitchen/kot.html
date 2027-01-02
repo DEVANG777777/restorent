@@ -39,9 +39,18 @@
         {% endif %}
 
         <div class="print-actions">
-            <button class="btn" type="button" onclick="window.print()">Print KOT</button>
+            <button class="btn" type="button" onclick="printKot()">Print KOT</button>
             <a class="btn btn-light" href="{{ back_url }}">Back</a>
         </div>
     </main>
+    <script>
+    function printKot() {
+        if (window.AndroidPrint && window.AndroidPrint.printHtml) {
+            window.AndroidPrint.printHtml(document.documentElement.outerHTML);
+            return;
+        }
+        window.print();
+    }
+    </script>
 </body>
 </html>
