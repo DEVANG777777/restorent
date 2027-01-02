@@ -1,5 +1,5 @@
-from flask import Blueprint, flash, redirect, render_template, request, session, url_for
-from werkzeug.security import check_password_hash, generate_password_hash
+from flask import Blueprint, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash
 from database import get_db
 from helpers import (
     check_login_rate_limit,
@@ -7,7 +7,6 @@ from helpers import (
     current_user,
     is_local_request,
     log_activity,
-    login_required,
     normalize_email,
     record_login_failure,
 )
@@ -122,7 +121,7 @@ def login():
                         # On remote LAN/Wi-Fi requests, strictly require verified non-default password
                         if candidate and password and check_password_hash(candidate['password'], password):
                             if check_password_hash(candidate['password'], 'password'):
-                                error = 'Default password cannot be used over Wi-Fi. Change password on the main PC first.'
+                                error = 'Default password cannot be used over Wi-Fi. Ask Master Admin to set a custom password in Users first.'
                             else:
                                 user = candidate
                 else:
@@ -159,38 +158,6 @@ def login():
         ).fetchall()
 
     return render_template('login.html', error=error, email=email, quick_users=quick_users, is_local=local_only)
-
-
-@auth_bp.route('/change_password', methods=['GET', 'POST'])
-@login_required
-def change_password():
-    user = current_user()
-    if request.method == 'POST':
-        current_pw = request.form.get('current_password', '')
-        new_pw = request.form.get('new_password', '')
-        confirm_pw = request.form.get('confirm_password', '')
-
-        db = get_db()
-        row = db.execute('SELECT id, password FROM users WHERE id = ? LIMIT 1', (user['id'],)).fetchone()
-        if not row or not check_password_hash(row['password'], current_pw):
-            flash('Current password is incorrect.', 'error')
-        elif len(new_pw) < 6:
-            flash('New password must be at least 6 characters.', 'error')
-        elif new_pw == 'password':
-            flash('Please choose a password other than the default "password".', 'error')
-        elif new_pw != confirm_pw:
-            flash('New password and confirmation do not match.', 'error')
-        else:
-            db.execute(
-                'UPDATE users SET password = ? WHERE id = ?',
-                (generate_password_hash(new_pw), user['id']),
-            )
-            db.commit()
-            log_activity('PASSWORD_CHANGED', f"Password updated for {user['name']}")
-            flash('Password updated successfully.', 'success')
-            return _role_redirect(user.get('role'))
-
-    return render_template('change_password.html', page_title='Change Password')
 
 
 @auth_bp.route('/logout')

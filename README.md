@@ -13,7 +13,7 @@ A complete full-stack Restaurant POS, Management Web & Native Desktop Applicatio
 5. **Cashier POS & Billing**: Discount/tax billing with activity audit logging, 80mm thermal print receipt (`Print`/`Back` buttons hidden cleanly when printing), live cash change calculator, and 2-part/3-part split bill payment with duplicate-payment protection.
 6. **Touchless Customer QR Menu**: Offline-ready QR codes generated directly via Python (`qrcode` + `Pillow`) using LAN IP instead of `127.0.0.1`, per-item quantity limits (max 20 per QR order), duplicate-refresh protection (PRG + nonce), and Veg/Non-Veg menu management.
 7. **Staff HR, Attendance & Payroll**: Quick one-click attendance buttons with verified error handling, overtime tracking, automated monthly salary calculation (paid salaries are locked against accidental recalculation), and printable salary slips.
-8. **Security & User Management**: Password hashing (`Werkzeug`), random persistent `.secret_key`, live active-user session enforcement, last-admin protection, `Change Password` page (`/change_password`), automatic CSRF protection, `HttpOnly`/`SameSite=Lax` sessions, and paginated Activity Log.
+8. **Security & User Management**: Password hashing (`Werkzeug`), random persistent `.secret_key`, live active-user session enforcement, last-admin protection, Master Admin user/password management (`/admin/users`), automatic CSRF protection, `HttpOnly`/`SameSite=Lax` sessions, and paginated Activity Log.
 
 ---
 
@@ -30,7 +30,7 @@ Includes 1-click role login and `Warm Cream` / `Charcoal Dark` theme switcher.
 Double-click **`start_server.bat`** (or run `python app.py --open-tabs`) on Windows. Five separate role tabs open automatically on `http://127.0.0.1:5000`.
 
 ### Option C: Restaurant Wi-Fi Mode (For Customer Phone QR Scanning)
-Double-click **`lan_server.bat`** (binds `0.0.0.0:5000` with `FLASK_DEBUG=0`). Customer phones on the same Wi-Fi can scan the table QR codes to open `/public/menu`. Staff logging in from another Wi-Fi device must enter a valid password (change default `password` via **Password** in the header or **Users**).
+Double-click **`lan_server.bat`** (binds `0.0.0.0:5000` with `FLASK_DEBUG=0`). Customer phones on the same Wi-Fi can scan the table QR codes to open `/public/menu`. Staff logging in from another Wi-Fi device must enter a valid password (Master Admin sets custom passwords in **Users**).
 
 ---
 
